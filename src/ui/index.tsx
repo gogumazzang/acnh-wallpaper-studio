@@ -21,7 +21,7 @@ export function Button({
   );
   if (!rest.disabled || !disabledReason) return btn;
   return (
-    <div className={block ? 'grow' : undefined}>
+    <div className={`btn-wrap${block || className.split(' ').includes('grow') ? ' grow' : ''}`}>
       {btn}
       <p className="disabled-reason">{disabledReason}</p>
     </div>
