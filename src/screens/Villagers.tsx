@@ -4,6 +4,7 @@ import {
   PERSONALITY_OPTIONS,
   SPECIES_OPTIONS,
   VILLAGER_DATA_SOURCE,
+  VILLAGER_IMAGE_SOURCE,
   loadVillagers as defaultLoader,
   personalityKo,
   speciesKo,
@@ -13,6 +14,7 @@ import { MAX_VILLAGERS, VILLAGER_MODES } from '../domain/options';
 import { villagerLimit } from '../domain/sceneDraft';
 import { useAppState, useDefaultAvatar, useDraft } from '../state/AppState';
 import { Button, Placeholder, Segmented, StatusBanner, StepBar } from '../ui';
+import { VillagerImage } from './VillagerImage';
 
 /** 한 번에 보여 줄 카드 수 */
 const PAGE = 24;
@@ -160,7 +162,7 @@ export function Villagers({ loader = defaultLoader }: { loader?: () => Promise<V
             </div>
             {load.status === 'ready' && (
               <p className="caption" style={{ margin: 0 }} aria-live="polite">
-                {filtered ? `${all.length}명 중 ${visible.length}명` : `주민 ${all.length}명`} · 주민 이미지는 아직 연결하지 않아 자리만 보여요.
+                {filtered ? `${all.length}명 중 ${visible.length}명` : `주민 ${all.length}명`}
               </p>
             )}
 
@@ -210,7 +212,7 @@ export function Villagers({ loader = defaultLoader }: { loader?: () => Promise<V
                   return (
                     <li key={v.id} className={`vcard${on ? ' vcard--on' : ''}`}>
                       <button type="button" className="vcard__select" aria-pressed={on} onClick={() => toggle(v.id)}>
-                        <Placeholder kind="image" />
+                        <VillagerImage id={v.id} name={v.nameKo} />
                         <span className="vcard__name">{on ? `✓ ${v.nameKo}` : v.nameKo}</span>
                         <span className="vcard__meta">{`${speciesKo(v.species)} · ${personalityKo(v.personality)}`}</span>
                       </button>
@@ -241,7 +243,7 @@ export function Villagers({ loader = defaultLoader }: { loader?: () => Promise<V
             )}
             <p className="caption source-note">
               주민 데이터: <a href={VILLAGER_DATA_SOURCE.url} target="_blank" rel="noreferrer">{VILLAGER_DATA_SOURCE.name}</a> (
-              {VILLAGER_DATA_SOURCE.license}). {VILLAGER_DATA_SOURCE.rights} {VILLAGER_DATA_SOURCE.koLabelsNote}
+              {VILLAGER_DATA_SOURCE.license}). {VILLAGER_DATA_SOURCE.rights} {VILLAGER_DATA_SOURCE.koLabelsNote} {VILLAGER_IMAGE_SOURCE.note}
             </p>
           </>
         )}

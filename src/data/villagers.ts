@@ -21,6 +21,17 @@ export const VILLAGER_DATA_SOURCE = {
   koLabelsNote: '종족·성격의 한국어 표기는 앱에서 붙인 것으로 게임 공식 표기와 다를 수 있어요.',
 };
 
+/**
+ * 주민 아이콘 이미지 (라이선스 B: Nintendo 이미지, 이용 허락 미확인 → 개인용 화면 표시만).
+ * 저장소·앱에 이미지를 넣지 않고, 화면에서 외부 주소로 바로 불러온다.
+ */
+export const VILLAGER_IMAGE_SOURCE = {
+  host: 'acnhcdn.com',
+  note: '주민 이미지는 개인용 화면 표시만 해요. 앱에 저장하지 않고 acnhcdn.com에서 바로 불러와요. 이미지 권리는 Nintendo에 있어요.',
+};
+
+export const villagerIconUrl = (id: string) => `https://acnhcdn.com/latest/NpcIcon/${encodeURIComponent(id)}.png`;
+
 /** 종족 한국어 표기 (앱에서 붙인 표기) */
 export const SPECIES_KO: Record<string, string> = {
   Alligator: '악어', Anteater: '개미핥기', Bear: '곰', 'Bear cub': '아기곰', Bird: '새', Bull: '황소', Cat: '고양이',
