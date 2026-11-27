@@ -7,8 +7,9 @@
 ## 현재 상태 (4단계: 실제 주민 데이터 연결)
 
 - 이미지 생성 API는 **연결되어 있지 않습니다.** 앱은 생성된 이미지를 보여 주지 않으며, 이미지 자리는 모두 플레이스홀더입니다.
-- 주민 413명의 이름·종족·성격 데이터가 들어 있습니다. 출처는 [Norviah/animal-crossing](https://github.com/Norviah/animal-crossing) (MIT)이며 자세한 내용은 `THIRD_PARTY_NOTICES.md`에 있습니다. 주민 이미지는 아직 넣지 않았습니다.
-- Nintendo 원본 자산(스크린샷, 공식 아트, 아이콘, 로고, 폰트)은 포함하지 않습니다.
+- 주민 413명의 이름·종족·성격 데이터가 들어 있습니다. 출처는 [Norviah/animal-crossing](https://github.com/Norviah/animal-crossing) (MIT)이며 자세한 내용은 `THIRD_PARTY_NOTICES.md`에 있습니다.
+- 주민 아이콘은 개인용 화면 표시만 합니다. 저장소에 넣지 않고 acnhcdn.com에서 화면에 바로 불러옵니다(이용 허락 미확인, 공개 배포 전 재확인 필요).
+- Nintendo 원본 자산(스크린샷, 공식 아트, 아이콘, 로고, 폰트)은 저장소와 앱 빌드에 포함하지 않습니다.
 
 ## 실행
 

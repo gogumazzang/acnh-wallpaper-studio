@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
@@ -117,6 +117,22 @@ describe('주민 필터와 더 보기', () => {
     expect(cards()).toHaveLength(24);
 
     expect(screen.getByRole('link', { name: 'Norviah/animal-crossing' })).toHaveAttribute('href', 'https://github.com/Norviah/animal-crossing');
+  });
+});
+
+describe('주민 이미지', () => {
+  it('외부 주소에서 바로 불러오고, 실패하면 이름으로 표시하는 자리로 바뀐다', async () => {
+    renderAt('/create/villagers', <Villagers loader={() => Promise.resolve(VILLAGERS)} />);
+    await screen.findByRole('list', { name: '주민 목록' });
+    const first = VILLAGERS[0];
+    const img = within(cards()[0]).getByRole('img', { name: first.nameKo }) as HTMLImageElement;
+    expect(img.src).toBe(`https://acnhcdn.com/latest/NpcIcon/${first.id}.png`);
+    expect(img).toHaveAttribute('loading', 'lazy');
+    expect(img).toHaveAttribute('referrerpolicy', 'no-referrer');
+    fireEvent.error(img);
+    expect(within(cards()[0]).getByRole('img', { name: '이미지 로딩 실패 · 이름으로 표시' })).toBeInTheDocument();
+    expect(within(cards()[0]).getByText(first.nameKo)).toBeInTheDocument();
+    expect(screen.getByText(/개인용 화면 표시만/)).toBeInTheDocument();
   });
 });
 
