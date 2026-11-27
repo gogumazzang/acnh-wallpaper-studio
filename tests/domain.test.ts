@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { EXAMPLE_AVATAR, SAMPLE_VILLAGERS } from '../src/data/samples';
+import { EXAMPLE_AVATAR } from '../src/data/samples';
+import { PERSONALITY_KO, SPECIES_KO, VILLAGERS, findVillager } from '../src/data/villagers';
 import { buildPrompt } from '../src/domain/buildPrompt';
 import { getConflicts, randomScene } from '../src/domain/compatibility';
 import { getFrameLayout } from '../src/domain/layout';
@@ -86,24 +87,24 @@ describe('compatibility', () => {
 });
 
 describe('buildPrompt', () => {
-  const ctx = { avatar: EXAMPLE_AVATAR, villagers: SAMPLE_VILLAGERS };
+  const ctx = { avatar: EXAMPLE_AVATAR, villagers: VILLAGERS };
 
   it('고른 값만 프롬프트에 들어가고 다섯 블록 순서를 지킨다', () => {
     const d = apply([
-      { type: 'toggleVillager', id: SAMPLE_VILLAGERS[0].id },
+      { type: 'toggleVillager', id: VILLAGERS[0].id },
       { type: 'toggleSceneItem', category: 'place', itemId: 'beach' },
     ]);
     const p = buildPrompt(d, ctx);
     expect(p.blocks.map((b) => b.key)).toEqual(['style', 'characters', 'scene', 'composition', 'output']);
     expect(p.fullText.toLowerCase()).toContain(findItem('place', 'beach')!.en.toLowerCase());
-    expect(p.fullText).toContain(SAMPLE_VILLAGERS[0].nameEn);
-    expect(p.fullText).not.toContain(SAMPLE_VILLAGERS[1].nameEn);
+    expect(p.fullText).toContain(VILLAGERS[0].nameEn);
+    expect(p.fullText).not.toContain(VILLAGERS[1].nameEn);
     expect(p.fullText.toLowerCase()).not.toContain(findItem('place', 'forest')!.en.toLowerCase());
     expect(p.fullText).not.toMatch(/Weather:|Mood:|Props:|Camera:/);
   });
 
   it('형태 보존 문장과 주민대표 특징을 그대로 넣는다', () => {
-    const p = buildPrompt(apply([{ type: 'toggleVillager', id: SAMPLE_VILLAGERS[0].id }]), ctx);
+    const p = buildPrompt(apply([{ type: 'toggleVillager', id: VILLAGERS[0].id }]), ctx);
     const chars = p.blocks.find((b) => b.key === 'characters')!.text;
     expect(chars).toContain('Do not mix features between characters');
     expect(chars).toContain(`"${EXAMPLE_AVATAR.features.eyes}"`);
@@ -151,5 +152,33 @@ describe('getFrameLayout', () => {
     expect(getFrameLayout('mobile', 'medium', 'lower').warning).toBeUndefined();
     expect(getFrameLayout('mobile', 'large', 'center').warning).toBeDefined();
     expect(getFrameLayout('pc', 'large', 'center').warning).toBeUndefined();
+  });
+});
+
+describe('주민 데이터', () => {
+  it('413명 모두 id·이름·종족·성격이 있고 id가 겹치지 않는다', () => {
+    expect(VILLAGERS).toHaveLength(413);
+    expect(new Set(VILLAGERS.map((v) => v.id)).size).toBe(413);
+    for (const v of VILLAGERS) {
+      expect(v.nameKo && v.nameEn && v.species && v.personality).toBeTruthy();
+      expect(SPECIES_KO[v.species], v.species).toBeDefined();
+      expect(PERSONALITY_KO[v.personality], v.personality).toBeDefined();
+    }
+  });
+
+  it('이미지 주소는 들어 있지 않다', () => {
+    expect(JSON.stringify(VILLAGERS)).not.toMatch(/https?:|\.png/);
+  });
+
+  it('프롬프트에는 고른 순서대로 영어 이름과 종족이 들어간다', () => {
+    const ace = VILLAGERS.find((v) => v.nameEn === 'Ace')!;
+    const kid = VILLAGERS.find((v) => v.nameEn === 'Kid Cat')!;
+    const d = apply([
+      { type: 'toggleVillager', id: kid.id },
+      { type: 'toggleVillager', id: ace.id },
+    ]);
+    const text = buildPrompt(d, { villagers: VILLAGERS }).blocks.find((b) => b.key === 'characters')!.text;
+    expect(text).toContain('Kid Cat (the cat villager) and Ace (the bird villager)');
+    expect(findVillager(ace.id)?.nameKo).toBe('페더');
   });
 });

@@ -1,14 +1,15 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { AppRoutes } from '../src/App';
-import { SAMPLE_VILLAGERS, type Villager } from '../src/data/samples';
+import { VILLAGERS, type Villager } from '../src/data/villagers';
 import { Villagers } from '../src/screens/Villagers';
 import { AppStateProvider } from '../src/state/AppState';
 
-/** 카드 선택 버튼 (즐겨찾기 버튼 제외) */
-const pickName = (nameKo: string) => new RegExp(`${nameKo}(?! 즐겨찾기)`);
+/** n번째 주민 카드의 선택 버튼 (즐겨찾기 버튼 제외) */
+const cards = () => within(screen.getByRole('list', { name: '주민 목록' })).queryAllByRole('listitem');
+const cardButton = (n: number) => within(cards()[n]).getAllByRole('button')[0];
 
 function renderAt(path: string, ui = <AppRoutes />) {
   return render(
@@ -29,7 +30,8 @@ describe('화면 이동', () => {
     expect(screen.getByRole('button', { name: '다음' })).toBeDisabled();
     expect(screen.getByText('주민을 1명 이상 골라 주세요')).toBeInTheDocument();
 
-    await user.click(await screen.findByRole('button', { name: pickName(SAMPLE_VILLAGERS[0].nameKo) }));
+    await screen.findByRole('list', { name: '주민 목록' });
+    await user.click(cardButton(0));
     await user.click(screen.getByRole('button', { name: '다음' }));
     expect(screen.getByRole('heading', { name: '어떤 장면일까요?' })).toBeInTheDocument();
 
@@ -60,7 +62,7 @@ describe('주민 목록 상태', () => {
     const loader = vi
       .fn<() => Promise<Villager[]>>()
       .mockRejectedValueOnce(new Error('network'))
-      .mockResolvedValueOnce(SAMPLE_VILLAGERS);
+      .mockResolvedValueOnce(VILLAGERS);
     renderAt('/create/villagers', <Villagers loader={loader} />);
     expect(screen.getByLabelText('주민 목록을 불러오는 중')).toBeInTheDocument();
     expect(await screen.findByText(/주민 목록을 불러오지 못했어요/)).toBeInTheDocument();
@@ -71,21 +73,50 @@ describe('주민 목록 상태', () => {
 
   it('검색 결과가 없으면 빈 상태와 검색어 지우기를 보여 준다', async () => {
     const user = userEvent.setup();
-    renderAt('/create/villagers', <Villagers loader={() => Promise.resolve(SAMPLE_VILLAGERS)} />);
+    renderAt('/create/villagers', <Villagers loader={() => Promise.resolve(VILLAGERS)} />);
     await screen.findByRole('list', { name: '주민 목록' });
     await user.type(screen.getByRole('searchbox'), '없는이름');
     expect(screen.getByText(/에 맞는 주민이 없어요/)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: '검색어 지우기' }));
+    await user.click(screen.getByRole('button', { name: '조건 지우기' }));
     expect(screen.getByRole('list', { name: '주민 목록' })).toBeInTheDocument();
   });
 
   it('4번째 주민을 고르면 한도 안내를 보여 준다', async () => {
     const user = userEvent.setup();
-    renderAt('/create/villagers', <Villagers loader={() => Promise.resolve(SAMPLE_VILLAGERS)} />);
+    renderAt('/create/villagers', <Villagers loader={() => Promise.resolve(VILLAGERS)} />);
     await screen.findByRole('list', { name: '주민 목록' });
-    for (const v of SAMPLE_VILLAGERS.slice(0, 4)) await user.click(screen.getByRole('button', { name: pickName(v.nameKo), pressed: false }));
+    for (const n of [0, 1, 2, 3]) await user.click(cardButton(n));
     expect(screen.getByRole('alert')).toHaveTextContent('3명까지');
     expect(screen.getAllByRole('button', { pressed: true }).filter((b) => b.className.includes('vcard__select'))).toHaveLength(3);
+  });
+});
+
+describe('주민 필터와 더 보기', () => {
+  it('종족·성격으로 거르고, 24명씩 더 보여 주며, 출처를 표시한다', async () => {
+    const user = userEvent.setup();
+    renderAt('/create/villagers', <Villagers loader={() => Promise.resolve(VILLAGERS)} />);
+    await screen.findByRole('list', { name: '주민 목록' });
+    expect(cards()).toHaveLength(24);
+    await user.click(screen.getByRole('button', { name: /더 보기/ }));
+    expect(cards()).toHaveLength(48);
+
+    await user.selectOptions(screen.getByRole('combobox', { name: '종족' }), 'Octopus');
+    const octopus = VILLAGERS.filter((v) => v.species === 'Octopus');
+    expect(cards()).toHaveLength(octopus.length);
+    expect(screen.getByText(`413명 중 ${octopus.length}명`, { exact: false })).toBeInTheDocument();
+
+    await user.selectOptions(screen.getByRole('combobox', { name: '성격' }), 'Lazy');
+    const both = octopus.filter((v) => v.personality === 'Lazy');
+    expect(both.length).toBeGreaterThan(0);
+    expect(cards()).toHaveLength(both.length);
+
+    // 맞는 주민이 없으면 빈 상태와 조건 지우기를 보여 준다
+    await user.selectOptions(screen.getByRole('combobox', { name: '성격' }), 'Big Sister');
+    expect(screen.getByText('조건에 맞는 주민이 없어요. 필터를 바꿔 보세요.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '조건 지우기' }));
+    expect(cards()).toHaveLength(24);
+
+    expect(screen.getByRole('link', { name: 'Norviah/animal-crossing' })).toHaveAttribute('href', 'https://github.com/Norviah/animal-crossing');
   });
 });
 
