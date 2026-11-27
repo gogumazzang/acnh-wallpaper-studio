@@ -1,0 +1,155 @@
+import { describe, expect, it } from 'vitest';
+import { EXAMPLE_AVATAR, SAMPLE_VILLAGERS } from '../src/data/samples';
+import { buildPrompt } from '../src/domain/buildPrompt';
+import { getConflicts, randomScene } from '../src/domain/compatibility';
+import { getFrameLayout } from '../src/domain/layout';
+import { RATIOS, SCENE_CATEGORIES, findItem } from '../src/domain/options';
+import { CUSTOM, draftReducer, emptyScene, initialDraft, type DraftAction, type SceneDraft } from '../src/domain/sceneDraft';
+
+const apply = (actions: DraftAction[], start: SceneDraft = initialDraft()) => actions.reduce(draftReducer, start);
+
+/** 시드 고정 난수 (mulberry32) */
+function seeded(seed: number) {
+  let a = seed;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+describe('draftReducer', () => {
+  it('여러 주민 모드는 최대 3명까지만 고른다', () => {
+    const d = apply(['a', 'b', 'c', 'd'].map((id) => ({ type: 'toggleVillager', id }) as DraftAction));
+    expect(d.villagerIds).toEqual(['a', 'b', 'c']);
+  });
+
+  it('최애 1명 모드는 새로 고르면 바꿔 끼운다', () => {
+    const d = apply([
+      { type: 'setVillagerMode', mode: 'favorite' },
+      { type: 'toggleVillager', id: 'a' },
+      { type: 'toggleVillager', id: 'b' },
+    ]);
+    expect(d.villagerIds).toEqual(['b']);
+  });
+
+  it('대표만 모드로 바꾸면 고른 주민을 비운다', () => {
+    const d = apply([{ type: 'toggleVillager', id: 'a' }, { type: 'setVillagerMode', mode: 'avatarOnly' }]);
+    expect(d.villagerIds).toEqual([]);
+  });
+
+  it('단일 선택 카테고리는 하나만, 소품은 여러 개 고른다', () => {
+    const d = apply([
+      { type: 'toggleSceneItem', category: 'place', itemId: 'beach' },
+      { type: 'toggleSceneItem', category: 'place', itemId: 'forest' },
+      { type: 'toggleSceneItem', category: 'props', itemId: SCENE_CATEGORIES.find((c) => c.id === 'props')!.items[0].id },
+      { type: 'toggleSceneItem', category: 'props', itemId: SCENE_CATEGORIES.find((c) => c.id === 'props')!.items[1].id },
+    ]);
+    expect(d.scene.place).toEqual(['forest']);
+    expect(d.scene.props).toHaveLength(2);
+  });
+
+  it('직접 고치면 해당 카테고리의 랜덤 표시를 지운다', () => {
+    const d = apply([
+      { type: 'applyRandomScene', scene: randomScene(seeded(1)) },
+      { type: 'toggleSceneItem', category: 'place', itemId: 'beach' },
+    ]);
+    expect(d.randomized).not.toContain('place');
+    expect(d.randomized).toContain('time');
+  });
+});
+
+describe('compatibility', () => {
+  it('어울리지 않는 조합을 알려 준다', () => {
+    const scene = { ...emptyScene(), weather: ['rain'], props: ['campfire'] };
+    expect(getConflicts(scene)).toHaveLength(1);
+  });
+
+  it('랜덤 조합은 항상 충돌이 없고 모든 값이 실제 옵션이다', () => {
+    for (let seed = 1; seed <= 300; seed++) {
+      const scene = randomScene(seeded(seed));
+      expect(getConflicts(scene)).toEqual([]);
+      for (const cat of SCENE_CATEGORIES) {
+        expect(scene[cat.id].length).toBeGreaterThan(0);
+        for (const id of scene[cat.id]) expect(findItem(cat.id, id), `${cat.id}:${id}`).toBeDefined();
+      }
+      expect(scene.props.length).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it('랜덤 실패 시 기본 조합도 실제 옵션이다', () => {
+    const fallback = randomScene(() => 0.999999); // 항상 같은 값을 고르므로 충돌할 수도, 아닐 수도 있음
+    for (const cat of SCENE_CATEGORIES) for (const id of fallback[cat.id]) expect(findItem(cat.id, id)).toBeDefined();
+  });
+});
+
+describe('buildPrompt', () => {
+  const ctx = { avatar: EXAMPLE_AVATAR, villagers: SAMPLE_VILLAGERS };
+
+  it('고른 값만 프롬프트에 들어가고 다섯 블록 순서를 지킨다', () => {
+    const d = apply([
+      { type: 'toggleVillager', id: SAMPLE_VILLAGERS[0].id },
+      { type: 'toggleSceneItem', category: 'place', itemId: 'beach' },
+    ]);
+    const p = buildPrompt(d, ctx);
+    expect(p.blocks.map((b) => b.key)).toEqual(['style', 'characters', 'scene', 'composition', 'output']);
+    expect(p.fullText.toLowerCase()).toContain(findItem('place', 'beach')!.en.toLowerCase());
+    expect(p.fullText).toContain(SAMPLE_VILLAGERS[0].nameEn);
+    expect(p.fullText).not.toContain(SAMPLE_VILLAGERS[1].nameEn);
+    expect(p.fullText.toLowerCase()).not.toContain(findItem('place', 'forest')!.en.toLowerCase());
+    expect(p.fullText).not.toMatch(/Weather:|Mood:|Props:|Camera:/);
+  });
+
+  it('형태 보존 문장과 주민대표 특징을 그대로 넣는다', () => {
+    const p = buildPrompt(apply([{ type: 'toggleVillager', id: SAMPLE_VILLAGERS[0].id }]), ctx);
+    const chars = p.blocks.find((b) => b.key === 'characters')!.text;
+    expect(chars).toContain('Do not mix features between characters');
+    expect(chars).toContain(`"${EXAMPLE_AVATAR.features.eyes}"`);
+  });
+
+  it('참조 이미지가 없다는 점과 예시 값임을 숨기지 않는다', () => {
+    const p = buildPrompt(initialDraft(), ctx);
+    expect(p.notes.some((n) => n.includes('참조 이미지가 아직 없어요'))).toBe(true);
+    expect(p.notes.some((n) => n.includes('예시 값'))).toBe(true);
+  });
+
+  it('직접 입력은 글이 있을 때만, 사용자가 쓴 그대로 들어간다', () => {
+    const empty = buildPrompt(apply([{ type: 'toggleSceneItem', category: 'place', itemId: CUSTOM }]), ctx);
+    expect(empty.blocks.find((b) => b.key === 'scene')!.text).toBe('No scene options selected yet.');
+    const filled = buildPrompt(
+      apply([
+        { type: 'toggleSceneItem', category: 'place', itemId: CUSTOM },
+        { type: 'setCustom', category: 'place', text: '벚꽃 언덕' },
+      ]),
+      ctx,
+    );
+    expect(filled.fullText).toContain('"벚꽃 언덕"');
+  });
+
+  it('모바일 비율에는 시계 영역을, PC에는 넣지 않는다', () => {
+    expect(buildPrompt(initialDraft(), ctx).fullText).toContain('top 26%');
+    expect(buildPrompt(apply([{ type: 'setRatio', ratio: 'pc' }]), ctx).fullText).not.toContain('for the clock');
+  });
+});
+
+describe('getFrameLayout', () => {
+  it('캐릭터 자리는 항상 프레임 안에 있다', () => {
+    for (const r of RATIOS)
+      for (const s of ['small', 'medium', 'large'] as const)
+        for (const p of ['center', 'lower', 'left', 'right', 'inscene'] as const) {
+          const { box } = getFrameLayout(r.id, s, p);
+          expect(box.x).toBeGreaterThanOrEqual(0);
+          expect(box.y).toBeGreaterThanOrEqual(0);
+          expect(box.x + box.w).toBeLessThanOrEqual(1);
+          expect(box.y + box.h).toBeLessThanOrEqual(1);
+        }
+  });
+
+  it('시계 영역과 겹칠 때만 경고한다', () => {
+    expect(getFrameLayout('mobile', 'medium', 'lower').warning).toBeUndefined();
+    expect(getFrameLayout('mobile', 'large', 'center').warning).toBeDefined();
+    expect(getFrameLayout('pc', 'large', 'center').warning).toBeUndefined();
+  });
+});
