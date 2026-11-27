@@ -96,3 +96,7 @@ a { color: var(--leaf-deep); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* 비활성 이유가 버튼 아래 붙는 경우 버튼 윗선을 맞춘다 */
+.bottom-bar:has(.btn-wrap) { align-items: flex-start; }
+.bottom-bar .disabled-reason { text-align: center; }

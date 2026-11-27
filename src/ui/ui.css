@@ -21,6 +21,9 @@
 .btn--back { background: var(--sand); color: var(--ink); }
 .btn[disabled] { background: var(--disabled-bg); color: var(--disabled-ink); box-shadow: none; cursor: not-allowed; }
 .btn--block { width: 100%; }
+.btn { white-space: nowrap; }
+.btn-wrap { display: flex; flex-direction: column; min-width: 0; }
+.btn-wrap .btn { width: 100%; }
 
 .disabled-reason { margin: 4px 0 0; font-size: 12px; line-height: 18px; color: var(--ink-soft); }
 
