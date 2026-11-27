@@ -1,0 +1,206 @@
+/**
+ * 선택 옵션 목록 (MASTER GUIDELINES 9·12절).
+ * ko = 화면에 보이는 이름, en = 생성 프롬프트에 들어가는 영어 문구.
+ */
+export type OptionItem = { id: string; ko: string; en: string };
+
+export type SceneCategoryId = 'place' | 'time' | 'weather' | 'mood' | 'camera' | 'props';
+
+export type SceneCategory = {
+  id: SceneCategoryId;
+  label: string;
+  multi: boolean;
+  allowCustom: boolean;
+  items: OptionItem[];
+};
+
+export const MODES = [
+  { id: 'game', ko: '게임 장면', en: 'game screenshot', hint: 'GAME SCREENSHOT · 게임에서 가능한 풍경' },
+  { id: 'imagination', ko: '상상 장면', en: 'imagination', hint: 'IMAGINATION · 우주, 얼음 왕국 등' },
+] as const;
+export type ModeId = (typeof MODES)[number]['id'];
+
+export const SCENE_CATEGORIES: SceneCategory[] = [
+  {
+    id: 'place',
+    label: '장소',
+    multi: false,
+    allowCustom: true,
+    items: [
+      { id: 'beach', ko: '해변', en: 'a sandy beach' },
+      { id: 'sea', ko: '바다', en: 'the open sea' },
+      { id: 'cliff', ko: '절벽', en: 'a seaside cliff' },
+      { id: 'forest', ko: '숲', en: 'a quiet forest' },
+      { id: 'river', ko: '강', en: 'a riverside' },
+      { id: 'waterfall', ko: '폭포', en: 'a waterfall' },
+      { id: 'path', ko: '마을길', en: 'a village path' },
+      { id: 'plaza', ko: '광장', en: 'the village plaza' },
+      { id: 'pier', ko: '부두', en: 'a wooden pier' },
+      { id: 'campsite', ko: '캠핑장', en: 'a campsite' },
+      { id: 'island', ko: '섬', en: 'a small island' },
+    ],
+  },
+  {
+    id: 'time',
+    label: '시간',
+    multi: false,
+    allowCustom: false,
+    items: [
+      { id: 'dawn', ko: '새벽', en: 'at dawn' },
+      { id: 'morning', ko: '아침', en: 'in the morning' },
+      { id: 'noon', ko: '낮', en: 'at midday' },
+      { id: 'afternoon', ko: '오후', en: 'in the afternoon' },
+      { id: 'sunset', ko: '노을', en: 'at sunset' },
+      { id: 'evening', ko: '저녁', en: 'in the evening' },
+      { id: 'night', ko: '밤', en: 'at night' },
+    ],
+  },
+  {
+    id: 'weather',
+    label: '날씨',
+    multi: false,
+    allowCustom: false,
+    items: [
+      { id: 'clear', ko: '맑음', en: 'clear sky' },
+      { id: 'cloudy', ko: '구름', en: 'scattered clouds' },
+      { id: 'overcast', ko: '흐림', en: 'overcast sky' },
+      { id: 'rain', ko: '비', en: 'gentle rain' },
+      { id: 'snow', ko: '눈', en: 'falling snow' },
+      { id: 'fog', ko: '안개', en: 'soft fog' },
+      { id: 'stars', ko: '별밤', en: 'a starry night sky' },
+    ],
+  },
+  {
+    id: 'mood',
+    label: '분위기',
+    multi: false,
+    allowCustom: true,
+    items: [
+      { id: 'peaceful', ko: '평화로움', en: 'peaceful' },
+      { id: 'warm', ko: '따뜻함', en: 'warm' },
+      { id: 'dreamy', ko: '몽환적', en: 'dreamy' },
+      { id: 'lonely', ko: '외로움', en: 'lonely' },
+      { id: 'mysterious', ko: '신비로움', en: 'mysterious' },
+      { id: 'cozy', ko: '아늑함', en: 'cozy' },
+      { id: 'summer', ko: '여름휴가', en: 'summer vacation' },
+      { id: 'quiet', ko: '조용함', en: 'quiet' },
+      { id: 'nostalgic', ko: '추억', en: 'nostalgic' },
+    ],
+  },
+  {
+    id: 'camera',
+    label: '카메라',
+    multi: false,
+    allowCustom: false,
+    items: [
+      { id: 'horizon', ko: '수평선 중심', en: 'horizon-focused camera' },
+      { id: 'sky', ko: '하늘 중심', en: 'sky-focused camera' },
+      { id: 'seaview', ko: '바다 중심', en: 'sea-focused camera' },
+      { id: 'terrain', ko: '지형 중심', en: 'terrain-focused camera' },
+      { id: 'low', ko: '로우 앵글', en: 'low-angle camera' },
+      { id: 'depth', ko: '깊이감', en: 'camera with strong depth' },
+      { id: 'wide', ko: '넓은 풍경', en: 'wide landscape camera' },
+      { id: 'ingame', ko: '게임 카메라', en: 'natural in-game camera' },
+      { id: 'character', ko: '캐릭터 중심', en: 'camera focused on the characters and their interaction' },
+    ],
+  },
+  {
+    id: 'props',
+    label: '소품',
+    multi: true,
+    allowCustom: true,
+    items: [
+      { id: 'shells', ko: '조개', en: 'seashells' },
+      { id: 'balloons', ko: '풍선', en: 'balloons' },
+      { id: 'gifts', ko: '선물', en: 'wrapped presents' },
+      { id: 'rocks', ko: '바위', en: 'rocks' },
+      { id: 'flowers', ko: '꽃', en: 'flowers' },
+      { id: 'trees', ko: '나무', en: 'trees' },
+      { id: 'palms', ko: '야자수', en: 'palm trees' },
+      { id: 'bench', ko: '벤치', en: 'a bench' },
+      { id: 'lighthouse', ko: '등대', en: 'a lighthouse' },
+      { id: 'fall', ko: '폭포', en: 'a waterfall' },
+      { id: 'starprops', ko: '별', en: 'stars' },
+      { id: 'moon', ko: '달', en: 'the moon' },
+      { id: 'campfire', ko: '모닥불', en: 'a campfire' },
+      { id: 'furniture', ko: '가구', en: 'furniture' },
+    ],
+  },
+];
+
+export const ACTIONS: OptionItem[] = [
+  { id: 'hug', ko: '포옹', en: 'hugging' },
+  { id: 'hands', ko: '손잡기', en: 'holding hands' },
+  { id: 'lean', ko: '기대기', en: 'leaning on each other' },
+  { id: 'comfort', ko: '위로', en: 'comforting each other' },
+  { id: 'pat', ko: '쓰다듬기', en: 'gently patting a head' },
+  { id: 'sit', ko: '함께 앉기', en: 'sitting together' },
+  { id: 'walk', ko: '산책', en: 'taking a walk' },
+  { id: 'cafe', ko: '카페', en: 'having drinks at a cafe' },
+  { id: 'picnic', ko: '피크닉', en: 'having a picnic' },
+  { id: 'fishing', ko: '낚시', en: 'fishing' },
+  { id: 'camping', ko: '캠핑', en: 'camping' },
+  { id: 'flowerview', ko: '꽃 구경', en: 'looking at flowers' },
+  { id: 'selfie', ko: '셀카', en: 'taking a selfie' },
+  { id: 'birthday', ko: '생일', en: 'celebrating a birthday' },
+  { id: 'gift', ko: '선물', en: 'giving a present' },
+  { id: 'letter', ko: '편지', en: 'reading a letter' },
+  { id: 'festival', ko: '축제', en: 'enjoying a festival' },
+  { id: 'sunsetwatch', ko: '노을', en: 'watching the sunset' },
+  { id: 'stargaze', ko: '별보기', en: 'stargazing' },
+  { id: 'cheer', ko: '응원', en: 'cheering' },
+];
+
+export const SIZES = [
+  { id: 'small', label: '작게', en: 'small' },
+  { id: 'medium', label: '보통', en: 'medium-sized' },
+  { id: 'large', label: '크게', en: 'large' },
+] as const;
+export type SizeId = (typeof SIZES)[number]['id'];
+
+export const POSITIONS = [
+  { id: 'center', label: '중앙', en: 'in the center' },
+  { id: 'lower', label: '중앙 하단', en: 'in the lower center' },
+  { id: 'left', label: '좌', en: 'on the left side' },
+  { id: 'right', label: '우', en: 'on the right side' },
+  { id: 'inscene', label: '배경 속', en: 'naturally placed within the scenery' },
+] as const;
+export type PositionId = (typeof POSITIONS)[number]['id'];
+
+export const COMPOSITIONS = [
+  { id: 'background', label: '배경 중심', en: 'background-focused composition' },
+  { id: 'balanced', label: '균형형', en: 'balanced composition' },
+  { id: 'character', label: '캐릭터 중심', en: 'character-focused composition' },
+] as const;
+export type CompositionId = (typeof COMPOSITIONS)[number]['id'];
+
+/** 비율. clockZone = 위쪽 시계 영역 비율(0~1). 모바일·잠금 화면만 있음. */
+export const RATIOS = [
+  { id: 'mobile', label: '모바일 세로', en: 'portrait phone wallpaper (9:19.5)', w: 9, h: 19.5, clockZone: 0.26 },
+  { id: 'lock', label: '잠금 화면', en: 'phone lock screen wallpaper (9:19.5)', w: 9, h: 19.5, clockZone: 0.3 },
+  { id: 'tablet', label: '태블릿', en: 'tablet wallpaper (3:4)', w: 3, h: 4, clockZone: 0 },
+  { id: 'pc', label: 'PC', en: 'desktop wallpaper (16:9)', w: 16, h: 9, clockZone: 0 },
+  { id: 'square', label: '정사각형', en: 'square image (1:1)', w: 1, h: 1, clockZone: 0 },
+] as const;
+export type RatioId = (typeof RATIOS)[number]['id'];
+
+export const VILLAGER_MODES = [
+  { id: 'avatarOnly', label: '대표만' },
+  { id: 'favorite', label: '최애 1명' },
+  { id: 'multiple', label: '여러 주민' },
+  { id: 'random', label: '랜덤' },
+] as const;
+export type VillagerModeId = (typeof VILLAGER_MODES)[number]['id'];
+
+/** 여러 주민 모드의 최대 인원 (디자인 시스템: 3명 권장) */
+export const MAX_VILLAGERS = 3;
+
+export function findCategory(id: SceneCategoryId): SceneCategory {
+  const c = SCENE_CATEGORIES.find((x) => x.id === id);
+  if (!c) throw new Error(`unknown category ${id}`);
+  return c;
+}
+
+export function findItem(category: SceneCategoryId, itemId: string): OptionItem | undefined {
+  return findCategory(category).items.find((i) => i.id === itemId);
+}
