@@ -1,0 +1,83 @@
+/* Wallpaper Studio 디자인 시스템 v0.1 토큰 (tokens.json에서 옮김. 값을 바꾸려면 디자인 시스템부터 수정) */
+:root {
+  /* 색: 섬의 낮 */
+  --cream: #FFF8E7;
+  --card: #FFFDF6;
+  --sand: #EFE6D2;
+  --line: #EADFC8;
+  --leaf: #8CCB9B;
+  --leaf-soft: #DDF0E1;
+  --leaf-deep: #2F6E46;
+  --leaf-press: #5FA673;
+  --sky: #A9DCF2;
+  --sky-soft: #DCEFF8;
+  --butter: #FFE59A;
+  --butter-press: #E3C35E;
+  --peach: #F7B7A3;
+  --peach-soft: #FCE3DA;
+  --ink: #4A3B2A;
+  --ink-soft: #6F604C;
+  --on-accent: #2A2218;
+  --placeholder-line: #9C8B6E;
+  --alert-ink: #8A4A36;
+  --disabled-bg: #E4DED2;
+  --disabled-ink: #625A50;
+
+  --shadow-card: 0 4px 0 #EADFC8;
+  --shadow-leaf: 0 4px 0 #5FA673;
+  --shadow-butter: 0 4px 0 #E3C35E;
+
+  /* 글꼴 */
+  --font-display: "Jua", "Gowun Dodum", system-ui, sans-serif;
+  --font-body: "Gowun Dodum", system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* 간격 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+
+  /* 모서리 */
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  /* 크기 */
+  --touch-min: 44px;
+  --screen-phone: 390px;
+  --bottom-bar: 76px;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* 색: 밤 섬 */
+    --cream: #1E2433;
+    --card: #283044;
+    --sand: #343C52;
+    --line: #3E4760;
+    --leaf-soft: #2C4A3A;
+    --leaf-deep: #9ED8AC;
+    --leaf-press: #4E8A60;
+    --sky-soft: #2B3D50;
+    --butter-press: #B8993F;
+    --peach-soft: #4A3036;
+    --ink: #F4ECDD;
+    --ink-soft: #B9B0A0;
+    --placeholder-line: #8790AD;
+    --alert-ink: #F2B5A2;
+    --disabled-bg: #3A4155;
+    --disabled-ink: #A5AABB;
+
+    --shadow-card: 0 4px 0 #151A26;
+    --shadow-leaf: 0 4px 0 #4E8A60;
+    --shadow-butter: 0 4px 0 #B8993F;
+
+    color-scheme: dark;
+  }
+}
