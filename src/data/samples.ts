@@ -1,37 +1,4 @@
-/**
- * 예시 데이터. 실제 주민 데이터·이미지는 출처와 라이선스 확인(4단계) 전까지 넣지 않는다.
- * 이름도 "주민 A~F"로만 표기한다.
- */
-export type Villager = {
-  id: string;
-  nameKo: string;
-  nameEn: string;
-  /** 데이터 연결 전이라 비어 있음 */
-  species: string;
-  personality: string;
-  /**
-   * 이미지 상태. 'none' = 데이터 연결 전 이미지 자리, 'failed' = 로딩 실패 상태 예시.
-   * 실제 이미지 URL은 아직 없다.
-   */
-  imageState: 'none' | 'failed';
-};
-
-export const SAMPLE_VILLAGERS: Villager[] = [
-  { id: 'a', nameKo: '주민 A', nameEn: 'Villager A', species: '', personality: '', imageState: 'none' },
-  { id: 'b', nameKo: '주민 B', nameEn: 'Villager B', species: '', personality: '', imageState: 'none' },
-  { id: 'c', nameKo: '주민 C', nameEn: 'Villager C', species: '', personality: '', imageState: 'none' },
-  { id: 'd', nameKo: '주민 D', nameEn: 'Villager D', species: '', personality: '', imageState: 'failed' },
-  { id: 'e', nameKo: '주민 E', nameEn: 'Villager E', species: '', personality: '', imageState: 'none' },
-  { id: 'f', nameKo: '주민 F', nameEn: 'Villager F', species: '', personality: '', imageState: 'none' },
-];
-
-/**
- * 주민 목록을 불러온다. 지금은 예시 데이터를 돌려주지만,
- * 4단계에서 실제 로컬 데이터로 바꿀 자리라 비동기로 둔다.
- */
-export function loadVillagers(): Promise<Villager[]> {
-  return Promise.resolve(SAMPLE_VILLAGERS);
-}
+/** 주민대표 특징 항목과 예시 주민대표. 주민 데이터는 villagers.ts에 있다. */
 
 export const FEATURE_KEYS = [
   { id: 'faceShape', ko: '얼굴형', en: 'face shape' },
