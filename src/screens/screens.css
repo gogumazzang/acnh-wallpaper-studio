@@ -105,3 +105,18 @@
 
 /* S5 요약 카드의 '수정' 링크: 굵기 대신 밑줄로 구분 */
 .text-link { align-self: flex-start; color: var(--leaf-deep); text-decoration: underline; text-underline-offset: 3px; font-size: 13px; min-height: 44px; display: inline-flex; align-items: center; }
+
+/* S2 종족·성격 필터: Chip 모양의 기본 선택 상자 */
+.pill-select {
+  appearance: none;
+  -webkit-appearance: none;
+  font-family: inherit;
+  padding-right: 28px;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 15px) 50%, calc(100% - 10px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+.pill-select--on { background-color: var(--leaf); color: var(--on-accent); box-shadow: none; }
+.source-note { margin: 0; }
+.source-note a { color: var(--leaf-deep); text-decoration: underline; text-underline-offset: 2px; }

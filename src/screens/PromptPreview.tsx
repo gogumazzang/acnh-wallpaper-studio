@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { SAMPLE_VILLAGERS } from '../data/samples';
+import { VILLAGERS } from '../data/villagers';
 import { buildPrompt, koreanSummary } from '../domain/buildPrompt';
 import { useDefaultAvatar, useDraft } from '../state/AppState';
 import { Button, LinkButton, StatusBanner, StepBar } from '../ui';
@@ -30,7 +30,7 @@ function fallbackCopy(text: string): boolean {
 export function PromptPreview() {
   const { draft } = useDraft();
   const avatar = useDefaultAvatar();
-  const ctx = useMemo(() => ({ avatar, villagers: SAMPLE_VILLAGERS }), [avatar]);
+  const ctx = useMemo(() => ({ avatar, villagers: VILLAGERS }), [avatar]);
   const build = useMemo(() => buildPrompt(draft, ctx), [draft, ctx]);
   const summary = useMemo(() => koreanSummary(draft, ctx), [draft, ctx]);
   const [copy, setCopy] = useState<CopyState>('idle');

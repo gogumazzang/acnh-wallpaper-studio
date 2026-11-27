@@ -1,10 +1,21 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { loadVillagers as defaultLoader, type Villager } from '../data/samples';
+import {
+  PERSONALITY_OPTIONS,
+  SPECIES_OPTIONS,
+  VILLAGER_DATA_SOURCE,
+  loadVillagers as defaultLoader,
+  personalityKo,
+  speciesKo,
+  type Villager,
+} from '../data/villagers';
 import { MAX_VILLAGERS, VILLAGER_MODES } from '../domain/options';
 import { villagerLimit } from '../domain/sceneDraft';
 import { useAppState, useDefaultAvatar, useDraft } from '../state/AppState';
 import { Button, Placeholder, Segmented, StatusBanner, StepBar } from '../ui';
+
+/** 한 번에 보여 줄 카드 수 */
+const PAGE = 24;
 
 type LoadState = { status: 'loading' } | { status: 'error' } | { status: 'ready'; villagers: Villager[] };
 
@@ -17,6 +28,9 @@ export function Villagers({ loader = defaultLoader }: { loader?: () => Promise<V
   const [load, setLoad] = useState<LoadState>({ status: 'loading' });
   const [query, setQuery] = useState('');
   const [favOnly, setFavOnly] = useState(false);
+  const [species, setSpecies] = useState('');
+  const [personality, setPersonality] = useState('');
+  const [shown, setShown] = useState(PAGE);
   const [limitHit, setLimitHit] = useState(false);
 
   const fetchList = useCallback(() => {
@@ -35,9 +49,22 @@ export function Villagers({ loader = defaultLoader }: { loader?: () => Promise<V
     return all.filter(
       (v) =>
         (!favOnly || state.favorites.includes(v.id)) &&
+        (species === '' || v.species === species) &&
+        (personality === '' || v.personality === personality) &&
         (q === '' || v.nameKo.toLowerCase().includes(q) || v.nameEn.toLowerCase().includes(q)),
     );
-  }, [all, query, favOnly, state.favorites]);
+  }, [all, query, favOnly, species, personality, state.favorites]);
+  const filtered = query.trim() !== '' || favOnly || species !== '' || personality !== '';
+
+  function clearFilters() {
+    setQuery('');
+    setFavOnly(false);
+    setSpecies('');
+    setPersonality('');
+  }
+
+  // 조건이 바뀌면 처음 한 페이지부터 다시 보여 준다
+  useEffect(() => setShown(PAGE), [query, favOnly, species, personality]);
 
   function toggle(id: string) {
     const selected = draft.villagerIds.includes(id);
@@ -59,7 +86,7 @@ export function Villagers({ loader = defaultLoader }: { loader?: () => Promise<V
   const needsVillager = draft.villagerMode !== 'avatarOnly' && draft.villagerIds.length === 0;
   const needsAvatar = draft.villagerMode === 'avatarOnly' && !avatar;
   const canNext = !needsVillager && !needsAvatar;
-  const selectedNames = all.filter((v) => draft.villagerIds.includes(v.id)).map((v) => v.nameKo);
+  const selectedNames = draft.villagerIds.map((id) => all.find((v) => v.id === id)?.nameKo).filter(Boolean);
 
   return (
     <main className="screen">
@@ -96,12 +123,32 @@ export function Villagers({ loader = defaultLoader }: { loader?: () => Promise<V
               />
             </label>
             <div className="row-wrap">
-              <button type="button" className="pill" disabled title="주민 데이터 연결 후 사용할 수 있어요">
-                종족 ▾
-              </button>
-              <button type="button" className="pill" disabled title="주민 데이터 연결 후 사용할 수 있어요">
-                성격 ▾
-              </button>
+              <select
+                className={`pill pill-select${species ? ' pill-select--on' : ''}`}
+                aria-label="종족"
+                value={species}
+                onChange={(e) => setSpecies(e.target.value)}
+              >
+                <option value="">종족 전체</option>
+                {SPECIES_OPTIONS.map((s) => (
+                  <option key={s} value={s}>
+                    {speciesKo(s)}
+                  </option>
+                ))}
+              </select>
+              <select
+                className={`pill pill-select${personality ? ' pill-select--on' : ''}`}
+                aria-label="성격"
+                value={personality}
+                onChange={(e) => setPersonality(e.target.value)}
+              >
+                <option value="">성격 전체</option>
+                {PERSONALITY_OPTIONS.map((p) => (
+                  <option key={p} value={p}>
+                    {personalityKo(p)}
+                  </option>
+                ))}
+              </select>
               <button type="button" className="pill" aria-pressed={favOnly} onClick={() => setFavOnly((f) => !f)}>
                 {favOnly ? '✓ 즐겨찾기만' : '즐겨찾기만'}
               </button>
@@ -111,9 +158,11 @@ export function Villagers({ loader = defaultLoader }: { loader?: () => Promise<V
                 </button>
               )}
             </div>
-            <p className="caption" style={{ margin: 0 }}>
-              종족·성격 필터는 주민 데이터 연결 후 사용할 수 있어요. 아래는 예시 카드예요.
-            </p>
+            {load.status === 'ready' && (
+              <p className="caption" style={{ margin: 0 }} aria-live="polite">
+                {filtered ? `${all.length}명 중 ${visible.length}명` : `주민 ${all.length}명`} · 주민 이미지는 아직 연결하지 않아 자리만 보여요.
+              </p>
+            )}
 
             {load.status === 'loading' && (
               <div className="villager-grid" aria-busy="true" aria-label="주민 목록을 불러오는 중">
@@ -139,13 +188,15 @@ export function Villagers({ loader = defaultLoader }: { loader?: () => Promise<V
             {load.status === 'ready' && visible.length === 0 && (
               <div className="card empty">
                 <span>
-                  {favOnly && query.trim() === ''
+                  {favOnly && state.favorites.length === 0
                     ? '아직 즐겨찾기한 주민이 없어요. 카드의 ♡를 눌러 추가해요.'
-                    : `‘${query.trim()}’에 맞는 주민이 없어요. 한국어 또는 영어 이름으로 다시 찾아보세요.`}
+                    : query.trim() !== ''
+                      ? `‘${query.trim()}’에 맞는 주민이 없어요. 한국어 또는 영어 이름으로 다시 찾아보세요.`
+                      : '조건에 맞는 주민이 없어요. 필터를 바꿔 보세요.'}
                 </span>
-                {query && (
-                  <Button variant="back" onClick={() => setQuery('')}>
-                    검색어 지우기
+                {filtered && (
+                  <Button variant="back" onClick={clearFilters}>
+                    조건 지우기
                   </Button>
                 )}
               </div>
@@ -153,15 +204,15 @@ export function Villagers({ loader = defaultLoader }: { loader?: () => Promise<V
 
             {load.status === 'ready' && visible.length > 0 && (
               <ul className="villager-grid" style={{ listStyle: 'none', margin: 0, padding: 0 }} aria-label="주민 목록">
-                {visible.map((v) => {
+                {visible.slice(0, shown).map((v) => {
                   const on = draft.villagerIds.includes(v.id);
                   const fav = state.favorites.includes(v.id);
                   return (
                     <li key={v.id} className={`vcard${on ? ' vcard--on' : ''}`}>
                       <button type="button" className="vcard__select" aria-pressed={on} onClick={() => toggle(v.id)}>
-                        <Placeholder kind={v.imageState === 'failed' ? 'fail' : 'image'} />
+                        <Placeholder kind="image" />
                         <span className="vcard__name">{on ? `✓ ${v.nameKo}` : v.nameKo}</span>
-                        <span className="vcard__meta">{v.imageState === 'failed' ? '예시: 로딩 실패 상태' : '종족 · 성격'}</span>
+                        <span className="vcard__meta">{`${speciesKo(v.species)} · ${personalityKo(v.personality)}`}</span>
                       </button>
                       <button
                         type="button"
@@ -178,10 +229,20 @@ export function Villagers({ loader = defaultLoader }: { loader?: () => Promise<V
               </ul>
             )}
 
+            {load.status === 'ready' && visible.length > shown && (
+              <Button variant="back" block onClick={() => setShown((n) => n + PAGE)}>
+                더 보기 ({visible.length - shown}명 남음)
+              </Button>
+            )}
+
             {limitHit && <p className="limit-note" role="alert">주민은 {MAX_VILLAGERS}명까지 고를 수 있어요.</p>}
             {draft.villagerMode === 'multiple' && (
               <StatusBanner tone="info">함께 넣는 주민은 {MAX_VILLAGERS}명까지 권장해요. 많을수록 주민끼리 특징이 섞일 위험이 커져요.</StatusBanner>
             )}
+            <p className="caption source-note">
+              주민 데이터: <a href={VILLAGER_DATA_SOURCE.url} target="_blank" rel="noreferrer">{VILLAGER_DATA_SOURCE.name}</a> (
+              {VILLAGER_DATA_SOURCE.license}). {VILLAGER_DATA_SOURCE.rights} {VILLAGER_DATA_SOURCE.koLabelsNote}
+            </p>
           </>
         )}
       </div>

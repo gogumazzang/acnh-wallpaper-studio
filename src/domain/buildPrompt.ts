@@ -1,5 +1,6 @@
-import type { Avatar, Villager } from '../data/samples';
+import type { Avatar } from '../data/samples';
 import { FEATURE_KEYS } from '../data/samples';
+import type { Villager } from '../data/villagers';
 import {
   ACTIONS,
   COMPOSITIONS,
@@ -56,6 +57,11 @@ function avatarText(avatar: Avatar): string {
   return `The player character, ${ref}.${feats} Do not beautify, enlarge the eyes, or add or remove any feature.`;
 }
 
+/** 고른 순서대로 주민을 찾는다 */
+function pickVillagers(draft: SceneDraft, ctx: PromptContext): Villager[] {
+  return draft.villagerIds.map((id) => ctx.villagers.find((v) => v.id === id)).filter((v): v is Villager => Boolean(v));
+}
+
 export function buildPrompt(draft: SceneDraft, ctx: PromptContext): PromptBuild {
   const notes: string[] = [];
   const blocks: PromptBlock[] = [];
@@ -74,13 +80,13 @@ export function buildPrompt(draft: SceneDraft, ctx: PromptContext): PromptBuild 
     if (ctx.avatar.status !== 'approved') notes.push('주민대표 참조 이미지가 아직 없어요. 변환·승인 기능은 이미지 API 연결 후 사용할 수 있어요.');
     if (ctx.avatar.isExample) notes.push('주민대표 특징은 예시 값이에요.');
   }
-  const chosen = ctx.villagers.filter((v) => draft.villagerIds.includes(v.id));
+  const chosen = pickVillagers(draft, ctx);
   if (draft.villagerMode !== 'avatarOnly' && chosen.length > 0) {
-    const names = chosen.map((v) => v.nameEn);
+    const names = chosen.map((v) => `${v.nameEn} (the ${v.species.toLowerCase()} villager)`);
     charParts.push(
-      `${joinList(names)}: keep each one's own species, face, eyes, ears, tail, body proportions, colors, patterns, outfit and accessories exactly as in their references. Do not mix features between characters or redesign them.`,
+      `${joinList(names)}: keep each one's own species, face, eyes, ears, tail, body proportions, colors, patterns, outfit and accessories exactly as in their official in-game design. Do not mix features between characters or redesign them.`,
     );
-    notes.push('주민 이름은 데이터 연결 전 예시예요.');
+    notes.push('주민 참조 이미지는 아직 없어요. 프롬프트에는 주민의 영어 이름과 종족만 들어가요.');
   }
   if (charParts.length === 0) charParts.push('No characters selected yet.');
   blocks.push({ key: 'characters', label: '캐릭터 · 형태 보존', text: charParts.join(' ') });
@@ -133,7 +139,7 @@ export function buildPrompt(draft: SceneDraft, ctx: PromptContext): PromptBuild 
 /** 한국어 한 줄 요약 (S5 상단) */
 export function koreanSummary(draft: SceneDraft, ctx: PromptContext): string {
   const parts: string[] = [];
-  const chosen = ctx.villagers.filter((v) => draft.villagerIds.includes(v.id)).map((v) => v.nameKo);
+  const chosen = pickVillagers(draft, ctx).map((v) => v.nameKo);
   if (ctx.avatar) parts.push(chosen.length && draft.villagerMode !== 'avatarOnly' ? `나의 대표 + ${chosen.join(', ')}` : '나의 대표');
   for (const cat of SCENE_CATEGORIES) {
     const items = effectiveSceneItems(draft, cat.id).map((id) =>
