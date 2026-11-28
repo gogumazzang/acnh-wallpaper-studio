@@ -24,7 +24,7 @@ describe('화면 이동', () => {
     const user = userEvent.setup();
     renderAt('/');
     await user.click(screen.getByRole('link', { name: '새 월페이퍼 만들기' }));
-    expect(screen.getByRole('heading', { name: '누구와 함께할까요?' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '누가 나올까요?' })).toBeInTheDocument();
 
     // 주민을 고르기 전에는 다음으로 갈 수 없고, 이유를 보여 준다
     expect(screen.getByRole('button', { name: '다음' })).toBeDisabled();
@@ -53,6 +53,35 @@ describe('화면 이동', () => {
     await user.click(screen.getByRole('link', { name: '주민대표' }));
     expect(screen.getByRole('heading', { name: '주민대표' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '변환하기 (연결 필요)' })).toBeDisabled();
+  });
+});
+
+describe('누가 나올까요', () => {
+  it('풍경만을 고르면 주민 없이 넘어가고, 구도 화면에서 캐릭터 설정을 숨긴다', async () => {
+    const user = userEvent.setup();
+    renderAt('/create/villagers');
+    await user.click(screen.getByRole('radio', { name: '풍경만' }));
+    expect(screen.queryByRole('textbox', { name: '주민 검색' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '다음' })).toBeEnabled();
+    await user.click(screen.getByRole('button', { name: '다음' }));
+    await user.click(screen.getByRole('button', { name: '다음' }));
+    expect(screen.getByRole('heading', { name: '어떤 화면 비율로 담을까요?' })).toBeInTheDocument();
+    expect(screen.queryByText('행동 · 하나만 선택')).not.toBeInTheDocument();
+    expect(screen.queryByRole('radiogroup', { name: '캐릭터 크기' })).not.toBeInTheDocument();
+    expect(screen.queryByText('캐릭터 자리')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '미리보기' }));
+    expect(screen.getByText(/No characters: a pure landscape/)).toBeInTheDocument();
+  });
+
+  it('주민만을 고르면 주민 고르는 방식이 보이고, 1명 이상 골라야 넘어간다', async () => {
+    const user = userEvent.setup();
+    renderAt('/create/villagers');
+    await user.click(screen.getByRole('radio', { name: '주민만' }));
+    expect(screen.getByRole('radiogroup', { name: '주민 고르는 방식' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '다음' })).toBeDisabled();
+    await screen.findByRole('list', { name: '주민 목록' });
+    await user.click(cardButton(0));
+    expect(screen.getByRole('button', { name: '다음' })).toBeEnabled();
   });
 });
 

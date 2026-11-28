@@ -184,8 +184,21 @@ export const RATIOS = [
 ] as const;
 export type RatioId = (typeof RATIOS)[number]['id'];
 
+/** 월페이퍼에 누가 나오는지 (MASTER GUIDELINES 12절 + 풍경만) */
+export const CASTS = [
+  { id: 'both', label: '함께', hint: '주민대표와 주민이 함께 나와요.' },
+  { id: 'avatar', label: '주민대표만', hint: '주민대표만 월페이퍼에 넣어요.' },
+  { id: 'villagers', label: '주민만', hint: '주민대표 없이 고른 주민만 넣어요.' },
+  { id: 'scenery', label: '풍경만', hint: '캐릭터 없이 풍경만 담아요.' },
+] as const;
+export type CastId = (typeof CASTS)[number]['id'];
+
+export const castHasAvatar = (c: CastId) => c === 'both' || c === 'avatar';
+export const castHasVillagers = (c: CastId) => c === 'both' || c === 'villagers';
+export const castHasCharacters = (c: CastId) => c !== 'scenery';
+
+/** 주민을 고르는 방식 (주민이 나오는 경우에만 씀) */
 export const VILLAGER_MODES = [
-  { id: 'avatarOnly', label: '대표만' },
   { id: 'favorite', label: '최애 1명' },
   { id: 'multiple', label: '여러 주민' },
   { id: 'random', label: '랜덤' },

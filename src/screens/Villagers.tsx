@@ -10,7 +10,7 @@ import {
   speciesKo,
   type Villager,
 } from '../data/villagers';
-import { MAX_VILLAGERS, VILLAGER_MODES } from '../domain/options';
+import { CASTS, MAX_VILLAGERS, VILLAGER_MODES, castHasAvatar, castHasVillagers } from '../domain/options';
 import { villagerLimit } from '../domain/sceneDraft';
 import { useAppState, useDefaultAvatar, useDraft } from '../state/AppState';
 import { Button, Placeholder, Segmented, StatusBanner, StepBar } from '../ui';
@@ -85,35 +85,52 @@ export function Villagers({ loader = defaultLoader }: { loader?: () => Promise<V
     update({ type: 'setVillagers', ids: shuffled.slice(0, count).map((v) => v.id) });
   }
 
-  const needsVillager = draft.villagerMode !== 'avatarOnly' && draft.villagerIds.length === 0;
-  const needsAvatar = draft.villagerMode === 'avatarOnly' && !avatar;
+  const withAvatar = castHasAvatar(draft.cast);
+  const withVillagers = castHasVillagers(draft.cast);
+  const needsVillager = withVillagers && draft.villagerIds.length === 0;
+  const needsAvatar = withAvatar && !avatar;
   const canNext = !needsVillager && !needsAvatar;
+  const cast = CASTS.find((c) => c.id === draft.cast)!;
   const selectedNames = draft.villagerIds.map((id) => all.find((v) => v.id === id)?.nameKo).filter(Boolean);
 
   return (
     <main className="screen">
       <header className="screen-head">
         <StepBar current={0} />
-        <h1 className="screen-title">누구와 함께할까요?</h1>
+        <h1 className="screen-title">누가 나올까요?</h1>
         <Segmented
-          label="주민 선택 방식"
-          options={VILLAGER_MODES.map((m) => ({ id: m.id, label: m.label }))}
-          value={draft.villagerMode}
-          onChange={(mode) => {
+          label="등장 캐릭터"
+          options={CASTS.map((c) => ({ id: c.id, label: c.label }))}
+          value={draft.cast}
+          onChange={(c) => {
             setLimitHit(false);
-            update({ type: 'setVillagerMode', mode });
+            update({ type: 'setCast', cast: c });
           }}
         />
       </header>
 
       <div className="screen-body">
-        {draft.villagerMode === 'avatarOnly' ? (
+        {!withVillagers ? (
           <div className="card">
-            <span>주민대표만 월페이퍼에 넣어요.</span>
-            <span className="caption">{avatar ? `기본 대표: ${avatar.name}` : '아직 주민대표가 없어요. 주민대표 탭에서 먼저 만들어 주세요.'}</span>
+            <span>{cast.hint}</span>
+            {withAvatar ? (
+              <span className="caption">{avatar ? `기본 대표: ${avatar.name}` : '아직 주민대표가 없어요. 주민대표 탭에서 먼저 만들어 주세요.'}</span>
+            ) : (
+              <span className="caption">다음 화면에서 장소·시간·날씨를 고르고, 마지막에 화면 비율만 정해요.</span>
+            )}
           </div>
         ) : (
           <>
+            <span className="caption">{cast.hint}{withAvatar && avatar ? ` 기본 대표: ${avatar.name}` : ''}</span>
+            <Segmented
+              label="주민 고르는 방식"
+              options={VILLAGER_MODES.map((m) => ({ id: m.id, label: m.label }))}
+              value={draft.villagerMode}
+              onChange={(mode) => {
+                setLimitHit(false);
+                update({ type: 'setVillagerMode', mode });
+              }}
+            />
             <label className="field-label caption">
               <span>주민 검색</span>
               <input
@@ -251,8 +268,10 @@ export function Villagers({ loader = defaultLoader }: { loader?: () => Promise<V
 
       <div className="bottom-bar">
         <span className="grow body-sm">
-          {avatar ? '나의 대표' : '대표 없음'}
-          {draft.villagerMode !== 'avatarOnly' && selectedNames.length > 0 ? ` + ${selectedNames.join(', ')}` : ''}
+          {draft.cast === 'scenery'
+            ? '풍경만'
+            : [withAvatar ? (avatar ? '나의 대표' : '대표 없음') : null, ...(withVillagers ? selectedNames : [])].filter(Boolean).join(' + ') ||
+              '주민을 골라 주세요'}
         </span>
         <Button
           disabled={!canNext}

@@ -36,9 +36,14 @@ describe('draftReducer', () => {
     expect(d.villagerIds).toEqual(['b']);
   });
 
-  it('대표만 모드로 바꾸면 고른 주민을 비운다', () => {
-    const d = apply([{ type: 'toggleVillager', id: 'a' }, { type: 'setVillagerMode', mode: 'avatarOnly' }]);
-    expect(d.villagerIds).toEqual([]);
+  it('주민대표만·풍경만으로 바꾸면 고른 주민을 비우고, 풍경만이면 행동도 비운다', () => {
+    const a = apply([{ type: 'toggleVillager', id: 'a' }, { type: 'setCast', cast: 'avatar' }]);
+    expect(a.villagerIds).toEqual([]);
+    const s = apply([{ type: 'toggleVillager', id: 'a' }, { type: 'setAction', id: 'hug' }, { type: 'setCast', cast: 'scenery' }]);
+    expect(s.villagerIds).toEqual([]);
+    expect(s.actionId).toBeNull();
+    const v = apply([{ type: 'toggleVillager', id: 'a' }, { type: 'setCast', cast: 'villagers' }]);
+    expect(v.villagerIds).toEqual(['a']);
   });
 
   it('단일 선택 카테고리는 하나만, 소품은 여러 개 고른다', () => {
@@ -127,6 +132,31 @@ describe('buildPrompt', () => {
       ctx,
     );
     expect(filled.fullText).toContain('"벚꽃 언덕"');
+  });
+
+  it('풍경만이면 캐릭터 없이 풍경만 그리라고 쓰고, 캐릭터 문장은 넣지 않는다', () => {
+    const p = buildPrompt(
+      apply([{ type: 'toggleVillager', id: VILLAGERS[0].id }, { type: 'setCast', cast: 'scenery' }, { type: 'toggleSceneItem', category: 'place', itemId: 'beach' }]),
+      ctx,
+    );
+    expect(p.blocks.map((b) => b.key)).toEqual(['style', 'characters', 'scene', 'composition', 'output']);
+    expect(p.fullText).toContain('No characters: a pure landscape');
+    expect(p.fullText).toContain('Avoid: any characters, people or animals');
+    expect(p.fullText).not.toContain(VILLAGERS[0].nameEn);
+    expect(p.fullText).not.toContain('player character reference');
+    expect(p.fullText).not.toMatch(/Feet on the ground|Characters (small|medium|large)|cut off/);
+    expect(p.fullText).toContain('calm and simple');
+    expect(p.notes).toEqual([]);
+  });
+
+  it('주민대표만이면 주민을, 주민만이면 주민대표를 넣지 않는다', () => {
+    const avatarOnly = buildPrompt(apply([{ type: 'setCast', cast: 'avatar' }]), ctx).fullText;
+    expect(avatarOnly).toContain('player character reference');
+    expect(avatarOnly).toContain('Only the player character appears');
+    const villagersOnly = buildPrompt(apply([{ type: 'setCast', cast: 'villagers' }, { type: 'toggleVillager', id: VILLAGERS[0].id }]), ctx).fullText;
+    expect(villagersOnly).toContain(VILLAGERS[0].nameEn);
+    expect(villagersOnly).not.toContain('player character reference');
+    expect(villagersOnly).toContain('no player character');
   });
 
   it('모바일 비율에는 시계 영역을, PC에는 넣지 않는다', () => {
