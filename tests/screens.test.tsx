@@ -178,3 +178,16 @@ describe('프롬프트 미리보기', () => {
     expect(screen.getByRole('button', { name: '프리셋 저장' })).toBeDisabled();
   });
 });
+
+describe('공개 사이트 빌드', () => {
+  it('VITE_VILLAGER_ICONS=off면 외부 이미지를 불러오지 않고 이름 자리만 보여 준다', async () => {
+    vi.stubEnv('VITE_VILLAGER_ICONS', 'off');
+    vi.resetModules();
+    const { VillagerImage: Img } = await import('../src/screens/VillagerImage');
+    const { container } = render(<Img id="ant00" name="개미" />);
+    expect(container.querySelector('img')).toBeNull();
+    expect(screen.getByRole('img', { name: '개미' })).toBeInTheDocument();
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+});
