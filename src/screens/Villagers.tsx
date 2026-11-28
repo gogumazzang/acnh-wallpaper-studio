@@ -88,7 +88,8 @@ export function Villagers({ loader = defaultLoader }: { loader?: () => Promise<V
   const withAvatar = castHasAvatar(draft.cast);
   const withVillagers = castHasVillagers(draft.cast);
   const needsVillager = withVillagers && draft.villagerIds.length === 0;
-  const needsAvatar = withAvatar && !avatar;
+  // '함께'인데 주민대표가 없으면 주민만 나온다. '주민대표만'일 때만 주민대표가 꼭 필요하다.
+  const needsAvatar = draft.cast === 'avatar' && !avatar;
   const canNext = !needsVillager && !needsAvatar;
   const cast = CASTS.find((c) => c.id === draft.cast)!;
   const selectedNames = draft.villagerIds.map((id) => all.find((v) => v.id === id)?.nameKo).filter(Boolean);
@@ -271,7 +272,7 @@ export function Villagers({ loader = defaultLoader }: { loader?: () => Promise<V
         <span className="grow body-sm">
           {draft.cast === 'scenery'
             ? '풍경만'
-            : [withAvatar ? (avatar ? '나의 대표' : '대표 없음') : null, ...(withVillagers ? selectedNames : [])].filter(Boolean).join(' + ') ||
+            : [withAvatar && avatar ? '나의 대표' : null, ...(withVillagers ? selectedNames : [])].filter(Boolean).join(' + ') ||
               '주민을 골라 주세요'}
         </span>
         <Button
@@ -290,7 +291,7 @@ export function Villagers({ loader = defaultLoader }: { loader?: () => Promise<V
 function AvatarLine({ name, hasPhoto }: { name?: string; hasPhoto: boolean }) {
   return (
     <span className="caption">
-      {name ? `기본 대표: ${name} · 사진 ${hasPhoto ? '있음' : '없음'} · ` : '아직 주민대표가 없어요. '}
+      {name ? `기본 대표: ${name} · 사진 ${hasPhoto ? '있음' : '없음'} · ` : '아직 주민대표가 없어서 고른 주민만 나와요. '}
       <Link to="/avatars" className="text-link" style={{ minHeight: 0, display: 'inline' }}>
         {hasPhoto ? '주민대표 다듬기' : '주민대표 사진 올리기'}
       </Link>

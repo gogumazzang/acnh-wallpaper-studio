@@ -164,6 +164,16 @@ describe('buildPrompt', () => {
     expect(buildPrompt(apply([{ type: 'setRatio', ratio: 'pc' }]), ctx).fullText).not.toContain('for the clock');
   });
 
+  it('함께를 골라도 주민대표가 없으면 예시 특징 없이 주민만 넣는다', () => {
+    const p = buildPrompt(apply([{ type: 'toggleVillager', id: VILLAGERS[0].id }, { type: 'toggleVillager', id: VILLAGERS[1].id }]), {
+      villagers: VILLAGERS,
+    }).fullText;
+    expect(p).not.toContain('The player character');
+    expect(p).not.toContain(EXAMPLE_AVATAR.features.hair);
+    expect(p).toContain('Only the villagers above appear; no player character.');
+    expect(p).toContain(VILLAGERS[1].nameEn);
+  });
+
   it('포옹을 고르면 팔·얼굴 위치까지 적힌 포옹 문장이 들어간다', () => {
     const p = buildPrompt(
       apply([{ type: 'toggleVillager', id: VILLAGERS[0].id }, { type: 'setAction', id: 'hug' }]),

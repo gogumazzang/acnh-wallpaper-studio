@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { FEATURE_KEYS } from '../data/samples';
-import { useAppState } from '../state/AppState';
+import { newAvatar, useAppState } from '../state/AppState';
 import { Button, Placeholder, StatusBanner, TabBar } from '../ui';
 
 /** S1 주민대표 관리 */
@@ -16,10 +16,11 @@ export function Avatars() {
 
   function onPhoto(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
-    if (!file || !avatar) return;
+    if (!file) return;
     const url = URL.createObjectURL(file);
     urls.current.push(url);
-    dispatch({ type: 'setAvatarPhoto', avatarId: avatar.id, photoUrl: url });
+    if (avatar) dispatch({ type: 'setAvatarPhoto', avatarId: avatar.id, photoUrl: url });
+    else dispatch({ type: 'addAvatar', avatar: newAvatar(url) });
   }
 
   return (
@@ -49,6 +50,16 @@ export function Avatars() {
         ) : (
           <div className="card empty">
             <span>아직 주민대표가 없어요. 사진 1장으로 시작해요.</span>
+            <span className="caption">주민대표 없이 주민만, 풍경만 만들어도 괜찮아요.</span>
+            <label className="photo-pick">
+              <span className="btn btn--primary" aria-hidden="true">
+                사진 올리기
+              </span>
+              <input className="visually-hidden" type="file" accept="image/*" aria-label="주민대표 사진 올리기" onChange={onPhoto} />
+            </label>
+            <Button variant="back" onClick={() => dispatch({ type: 'addAvatar', avatar: newAvatar() })}>
+              사진 없이 특징만 입력하기
+            </Button>
           </div>
         )}
 
