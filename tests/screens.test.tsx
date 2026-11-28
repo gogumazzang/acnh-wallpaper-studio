@@ -191,3 +191,20 @@ describe('공개 사이트 빌드', () => {
     vi.resetModules();
   });
 });
+
+describe('주민대표 사진', () => {
+  it('주민대표 화면에서 사진을 올리면 미리보기가 보이고, 만들기 화면에서도 사진 올리기로 갈 수 있다', async () => {
+    const user = userEvent.setup();
+    const create = vi.fn(() => 'blob:photo');
+    Object.assign(URL, { createObjectURL: create, revokeObjectURL: vi.fn() });
+    renderAt('/create/villagers');
+    await user.click(screen.getByRole('link', { name: '주민대표 사진 올리기' }));
+    expect(screen.getByRole('heading', { name: '주민대표' })).toBeInTheDocument();
+    const file = new File(['x'], 'me.png', { type: 'image/png' });
+    await user.upload(screen.getByLabelText('주민대표 사진 올리기'), file);
+    expect(create).toHaveBeenCalledWith(file);
+    expect(screen.getByRole('img', { name: '올린 원본 사진' })).toHaveAttribute('src', 'blob:photo');
+    await user.click(screen.getByRole('link', { name: '만들기' }));
+    expect(screen.getByRole('link', { name: '주민대표 다듬기' })).toBeInTheDocument();
+  });
+});

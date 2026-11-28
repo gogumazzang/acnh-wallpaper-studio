@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   PERSONALITY_OPTIONS,
   SPECIES_OPTIONS,
@@ -114,14 +114,15 @@ export function Villagers({ loader = defaultLoader }: { loader?: () => Promise<V
           <div className="card">
             <span>{cast.hint}</span>
             {withAvatar ? (
-              <span className="caption">{avatar ? `기본 대표: ${avatar.name}` : '아직 주민대표가 없어요. 주민대표 탭에서 먼저 만들어 주세요.'}</span>
+              <AvatarLine name={avatar?.name} hasPhoto={Boolean(avatar?.photoUrl)} />
             ) : (
               <span className="caption">다음 화면에서 장소·시간·날씨를 고르고, 마지막에 화면 비율만 정해요.</span>
             )}
           </div>
         ) : (
           <>
-            <span className="caption">{cast.hint}{withAvatar && avatar ? ` 기본 대표: ${avatar.name}` : ''}</span>
+            <span className="caption">{cast.hint}</span>
+            {withAvatar && <AvatarLine name={avatar?.name} hasPhoto={Boolean(avatar?.photoUrl)} />}
             <Segmented
               label="주민 고르는 방식"
               options={VILLAGER_MODES.map((m) => ({ id: m.id, label: m.label }))}
@@ -282,5 +283,17 @@ export function Villagers({ loader = defaultLoader }: { loader?: () => Promise<V
         </Button>
       </div>
     </main>
+  );
+}
+
+/** 주민대표 상태와 사진 올리기 화면으로 가는 링크 (만들기 흐름에서 주민대표 탭을 찾지 않아도 되게) */
+function AvatarLine({ name, hasPhoto }: { name?: string; hasPhoto: boolean }) {
+  return (
+    <span className="caption">
+      {name ? `기본 대표: ${name} · 사진 ${hasPhoto ? '있음' : '없음'} · ` : '아직 주민대표가 없어요. '}
+      <Link to="/avatars" className="text-link" style={{ minHeight: 0, display: 'inline' }}>
+        {hasPhoto ? '주민대표 다듬기' : '주민대표 사진 올리기'}
+      </Link>
+    </span>
   );
 }

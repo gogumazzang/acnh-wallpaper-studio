@@ -64,13 +64,15 @@ export function Avatars() {
             <label className="photo-pick">
               {avatar.photoUrl ? (
                 <img className="photo-preview" src={avatar.photoUrl} alt="올린 원본 사진" />
-              ) : (
-                <span>사진 올리기</span>
-              )}
-              <span className="caption">
-                {avatar.photoUrl ? '다른 사진으로 바꾸려면 누르세요' : '얼굴이 정면으로 잘 보이는 밝은 사진 1장'}
+              ) : null}
+              {/* 눌러야 하는 곳임이 보이도록 버튼 모양으로 표시 (실제 입력은 아래 숨은 파일 선택) */}
+              <span className="btn btn--primary" aria-hidden="true">
+                {avatar.photoUrl ? '사진 바꾸기' : '사진 올리기'}
               </span>
-              <input className="visually-hidden" type="file" accept="image/*" onChange={onPhoto} />
+              <span className="caption">
+                {avatar.photoUrl ? '새로 고침하면 사진이 지워져요. 다시 올려 주세요.' : '얼굴이 정면으로 잘 보이는 밝은 사진 1장'}
+              </span>
+              <input className="visually-hidden" type="file" accept="image/*" aria-label="주민대표 사진 올리기" onChange={onPhoto} />
             </label>
             <p className="caption" style={{ margin: 0 }}>
               사진은 이 기기 화면에서만 보여요. 이번 단계에서는 저장하거나 어디로도 보내지 않아요.
