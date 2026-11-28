@@ -7,7 +7,11 @@ import {
   POSITIONS,
   RATIOS,
   SCENE_CATEGORIES,
+  CASTS,
   SIZES,
+  castHasAvatar,
+  castHasCharacters,
+  castHasVillagers,
   findItem,
   type SceneCategoryId,
 } from './options';
@@ -73,22 +77,30 @@ export function buildPrompt(draft: SceneDraft, ctx: PromptContext): PromptBuild 
       : 'Imagination: a scene that would be hard to create in the game, still rendered in the same soft 3D game style.';
   blocks.push({ key: 'style', label: '스타일', text: `${STYLE_TEXT} ${modeText}` });
 
-  // 2. 캐릭터 · 형태 보존
+  // 2. 캐릭터 · 형태 보존 (누가 나오는지에 따라)
+  const withChars = castHasCharacters(draft.cast);
   const charParts: string[] = [];
-  if (ctx.avatar) {
-    charParts.push(avatarText(ctx.avatar));
-    if (ctx.avatar.status !== 'approved') notes.push('주민대표 참조 이미지가 아직 없어요. 변환·승인 기능은 이미지 API 연결 후 사용할 수 있어요.');
-    if (ctx.avatar.isExample) notes.push('주민대표 특징은 예시 값이에요.');
+  const avatar = castHasAvatar(draft.cast) ? ctx.avatar : undefined;
+  if (avatar) {
+    charParts.push(avatarText(avatar));
+    if (avatar.status !== 'approved') notes.push('주민대표 참조 이미지가 아직 없어요. 변환·승인 기능은 이미지 API 연결 후 사용할 수 있어요.');
+    if (avatar.isExample) notes.push('주민대표 특징은 예시 값이에요.');
   }
-  const chosen = pickVillagers(draft, ctx);
-  if (draft.villagerMode !== 'avatarOnly' && chosen.length > 0) {
+  const chosen = castHasVillagers(draft.cast) ? pickVillagers(draft, ctx) : [];
+  if (chosen.length > 0) {
     const names = chosen.map((v) => `${v.nameEn} (the ${v.species.toLowerCase()} villager)`);
     charParts.push(
       `${joinList(names)}: keep each one's own species, face, eyes, ears, tail, body proportions, colors, patterns, outfit and accessories exactly as in their official in-game design. Do not mix features between characters or redesign them.`,
     );
     notes.push('주민 참조 이미지는 아직 없어요. 프롬프트에는 주민의 영어 이름과 종족만 들어가요.');
   }
-  if (charParts.length === 0) charParts.push('No characters selected yet.');
+  if (!withChars) {
+    charParts.push('No characters: a pure landscape with no player character, no villagers, no people and no animals.');
+  } else {
+    if (draft.cast === 'avatar') charParts.push('Only the player character appears; no villagers.');
+    if (draft.cast === 'villagers') charParts.push('Only the villagers above appear; no player character.');
+    if (charParts.length === 0) charParts.push('No characters selected yet.');
+  }
   blocks.push({ key: 'characters', label: '캐릭터 · 형태 보존', text: charParts.join(' ') });
 
   // 3. 장면
@@ -105,31 +117,43 @@ export function buildPrompt(draft: SceneDraft, ctx: PromptContext): PromptBuild 
   if (props.length) sceneParts.push(`Props: ${joinList(props)}, each keeping its original shape and structure without extra details.`);
   blocks.push({ key: 'scene', label: '장면', text: sceneParts.length ? sceneParts.join(' ') : 'No scene options selected yet.' });
 
-  // 4. 상호작용 · 구도
+  // 4. 상호작용 · 구도 (풍경만이면 캐릭터 문장을 넣지 않는다)
   const compParts: string[] = [];
-  if (draft.actionId) {
-    const act =
-      draft.actionId === CUSTOM
-        ? draft.actionCustom.trim() && `"${draft.actionCustom.trim()}"`
-        : ACTIONS.find((a) => a.id === draft.actionId)?.en;
-    if (act) compParts.push(`${act.charAt(0).toUpperCase()}${act.slice(1)}, with natural poses.`);
-  }
-  compParts.push('Feet on the ground, consistent lighting and shadows on every character, no overlapping faces or hands, no distorted joints.');
-  const size = SIZES.find((s) => s.id === draft.size)!;
-  const pos = POSITIONS.find((p) => p.id === draft.position)!;
   const comp = COMPOSITIONS.find((c) => c.id === draft.composition)!;
-  compParts.push(`Characters ${size.en}, ${pos.en}, ${comp.en}; the background stays clearly visible.`);
+  if (withChars) {
+    if (draft.actionId) {
+      const act =
+        draft.actionId === CUSTOM
+          ? draft.actionCustom.trim() && `"${draft.actionCustom.trim()}"`
+          : ACTIONS.find((a) => a.id === draft.actionId)?.en;
+      if (act) compParts.push(`${act.charAt(0).toUpperCase()}${act.slice(1)}, with natural poses.`);
+    }
+    compParts.push('Feet on the ground, consistent lighting and shadows on every character, no overlapping faces or hands, no distorted joints.');
+    const size = SIZES.find((s) => s.id === draft.size)!;
+    const pos = POSITIONS.find((p) => p.id === draft.position)!;
+    compParts.push(`Characters ${size.en}, ${pos.en}, ${comp.en}; the background stays clearly visible.`);
+  } else {
+    compParts.push('A wide scenic composition with a clear focal point in the landscape itself.');
+  }
   const camera = sceneWords(draft, 'camera');
   if (camera.length) compParts.push(`Camera: ${camera.join('')}.`);
-  blocks.push({ key: 'composition', label: '상호작용 · 구도', text: compParts.join(' ') });
+  blocks.push({ key: 'composition', label: withChars ? '상호작용 · 구도' : '구도', text: compParts.join(' ') });
 
   // 5. 출력 · 금지
   const ratio = RATIOS.find((r) => r.id === draft.ratio)!;
   const outParts = [`Output: ${ratio.en}.`];
   if (ratio.clockZone > 0)
-    outParts.push(`Keep the top ${Math.round(ratio.clockZone * 100)}% of the image free of characters for the clock.`);
-  outParts.push('Characters must not be cut off by the frame.');
-  outParts.push('Avoid: distorted hands or joints, merged characters, changed character designs, objects turned into other objects, added details, text or watermarks.');
+    outParts.push(
+      withChars
+        ? `Keep the top ${Math.round(ratio.clockZone * 100)}% of the image free of characters for the clock.`
+        : `Keep the top ${Math.round(ratio.clockZone * 100)}% of the image calm and simple, such as open sky, for the clock.`,
+    );
+  if (withChars) {
+    outParts.push('Characters must not be cut off by the frame.');
+    outParts.push('Avoid: distorted hands or joints, merged characters, changed character designs, objects turned into other objects, added details, text or watermarks.');
+  } else {
+    outParts.push('Avoid: any characters, people or animals, objects turned into other objects, added details, text or watermarks.');
+  }
   blocks.push({ key: 'output', label: '출력 · 금지', text: outParts.join(' ') });
 
   const fullText = blocks.map((b) => b.text).join('\n\n');
@@ -139,20 +163,26 @@ export function buildPrompt(draft: SceneDraft, ctx: PromptContext): PromptBuild 
 /** 한국어 한 줄 요약 (S5 상단) */
 export function koreanSummary(draft: SceneDraft, ctx: PromptContext): string {
   const parts: string[] = [];
-  const chosen = pickVillagers(draft, ctx).map((v) => v.nameKo);
-  if (ctx.avatar) parts.push(chosen.length && draft.villagerMode !== 'avatarOnly' ? `나의 대표 + ${chosen.join(', ')}` : '나의 대표');
+  const chosen = castHasVillagers(draft.cast) ? pickVillagers(draft, ctx).map((v) => v.nameKo) : [];
+  const who: string[] = [];
+  if (castHasAvatar(draft.cast) && ctx.avatar) who.push('나의 대표');
+  who.push(...chosen);
+  parts.push(castHasCharacters(draft.cast) ? who.join(' + ') || CASTS.find((c) => c.id === draft.cast)!.label : '풍경만');
   for (const cat of SCENE_CATEGORIES) {
     const items = effectiveSceneItems(draft, cat.id).map((id) =>
       id === CUSTOM ? (draft.custom[cat.id] ?? '').trim() : findItem(cat.id, id)?.ko ?? id,
     );
     if (items.length) parts.push(items.join(', '));
   }
-  if (draft.actionId) {
+  const withChars = castHasCharacters(draft.cast);
+  if (withChars && draft.actionId) {
     const a = draft.actionId === CUSTOM ? draft.actionCustom.trim() : ACTIONS.find((x) => x.id === draft.actionId)?.ko;
     if (a) parts.push(a);
   }
-  parts.push(SIZES.find((s) => s.id === draft.size)!.label);
-  parts.push(POSITIONS.find((p) => p.id === draft.position)!.label);
+  if (withChars) {
+    parts.push(SIZES.find((s) => s.id === draft.size)!.label);
+    parts.push(POSITIONS.find((p) => p.id === draft.position)!.label);
+  }
   parts.push(RATIOS.find((r) => r.id === draft.ratio)!.label);
   return parts.join(' · ');
 }

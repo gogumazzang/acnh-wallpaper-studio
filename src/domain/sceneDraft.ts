@@ -3,6 +3,9 @@ import {
   MAX_VILLAGERS,
   SCENE_CATEGORIES,
   findCategory,
+  castHasCharacters,
+  castHasVillagers,
+  type CastId,
   type CompositionId,
   type ModeId,
   type PositionId,
@@ -17,6 +20,8 @@ export const CUSTOM = 'custom';
 /** 사용자가 만들기 흐름에서 고른 값 전체. 프롬프트는 오직 이 값으로만 조립한다. */
 export type SceneDraft = {
   mode: ModeId;
+  /** 누가 나오는지: 함께 / 주민대표만 / 주민만 / 풍경만 */
+  cast: CastId;
   villagerMode: VillagerModeId;
   villagerIds: string[];
   scene: Record<SceneCategoryId, string[]>;
@@ -38,6 +43,7 @@ export function emptyScene(): Record<SceneCategoryId, string[]> {
 export function initialDraft(): SceneDraft {
   return {
     mode: 'game',
+    cast: 'both',
     villagerMode: 'multiple',
     villagerIds: [],
     scene: emptyScene(),
@@ -54,6 +60,7 @@ export function initialDraft(): SceneDraft {
 
 export type DraftAction =
   | { type: 'setMode'; mode: ModeId }
+  | { type: 'setCast'; cast: CastId }
   | { type: 'setVillagerMode'; mode: VillagerModeId }
   | { type: 'toggleVillager'; id: string }
   | { type: 'setVillagers'; ids: string[] }
@@ -70,7 +77,6 @@ export type DraftAction =
 
 /** 모드별 주민 최대 인원 */
 export function villagerLimit(mode: VillagerModeId): number {
-  if (mode === 'avatarOnly') return 0;
   if (mode === 'favorite') return 1;
   return MAX_VILLAGERS;
 }
@@ -79,6 +85,15 @@ export function draftReducer(state: SceneDraft, action: DraftAction): SceneDraft
   switch (action.type) {
     case 'setMode':
       return { ...state, mode: action.mode };
+    case 'setCast':
+      return {
+        ...state,
+        cast: action.cast,
+        // 주민이 안 나오면 고른 주민을, 캐릭터가 안 나오면 행동을 비운다
+        villagerIds: castHasVillagers(action.cast) ? state.villagerIds : [],
+        actionId: castHasCharacters(action.cast) ? state.actionId : null,
+        actionCustom: castHasCharacters(action.cast) ? state.actionCustom : '',
+      };
     case 'setVillagerMode': {
       const limit = villagerLimit(action.mode);
       return { ...state, villagerMode: action.mode, villagerIds: state.villagerIds.slice(0, limit) };
@@ -92,7 +107,7 @@ export function draftReducer(state: SceneDraft, action: DraftAction): SceneDraft
       return { ...state, villagerIds: [...state.villagerIds, action.id] };
     }
     case 'setVillagers':
-      return { ...state, villagerIds: action.ids.slice(0, villagerLimit(state.villagerMode) || action.ids.length) };
+      return { ...state, villagerIds: action.ids.slice(0, villagerLimit(state.villagerMode)) };
     case 'toggleSceneItem': {
       const cat = findCategory(action.category);
       const current = state.scene[action.category];
@@ -137,7 +152,7 @@ export function effectiveSceneItems(draft: SceneDraft, category: SceneCategoryId
 }
 
 export function actionLabel(draft: SceneDraft): string | undefined {
-  if (!draft.actionId) return undefined;
+  if (!draft.actionId || !castHasCharacters(draft.cast)) return undefined;
   if (draft.actionId === CUSTOM) return draft.actionCustom.trim() || undefined;
   return ACTIONS.find((a) => a.id === draft.actionId)?.ko;
 }
