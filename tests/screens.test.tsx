@@ -52,7 +52,8 @@ describe('화면 이동', () => {
     expect(screen.getByText('아직 저장한 월페이퍼가 없어요')).toBeInTheDocument();
     await user.click(screen.getByRole('link', { name: '주민대표' }));
     expect(screen.getByRole('heading', { name: '주민대표' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '변환하기 (연결 필요)' })).toBeDisabled();
+    // 처음에는 주민대표가 없어서 변환 버튼 대신 시작 안내가 보인다
+    expect(screen.getByRole('button', { name: '사진 없이 특징만 입력하기' })).toBeInTheDocument();
   });
 });
 
@@ -189,6 +190,18 @@ describe('공개 사이트 빌드', () => {
     expect(screen.getByRole('img', { name: '개미' })).toBeInTheDocument();
     vi.unstubAllEnvs();
     vi.resetModules();
+  });
+});
+
+describe('주민대표 없이 만들기', () => {
+  it('처음에는 예시 주민대표가 없고, 함께를 골라도 주민만으로 다음 단계에 갈 수 있다', async () => {
+    const user = userEvent.setup();
+    renderAt('/avatars');
+    expect(screen.getByText('아직 주민대표가 없어요. 사진 1장으로 시작해요.')).toBeInTheDocument();
+    expect(screen.queryByText(/예시/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '사진 없이 특징만 입력하기' }));
+    expect(screen.getByText('나의 대표')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '변환하기 (연결 필요)' })).toBeDisabled();
   });
 });
 

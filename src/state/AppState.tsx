@@ -1,5 +1,5 @@
 import { createContext, useContext, useMemo, useReducer, type Dispatch, type ReactNode } from 'react';
-import { EXAMPLE_AVATAR, type Avatar, type FeatureKey } from '../data/samples';
+import { emptyFeatures, type Avatar, type FeatureKey } from '../data/samples';
 import { draftReducer, initialDraft, type DraftAction, type SceneDraft } from '../domain/sceneDraft';
 
 /**
@@ -22,7 +22,13 @@ export type AppAction =
   | { type: 'toggleFavorite'; villagerId: string };
 
 export function initialAppState(): AppState {
-  return { draft: initialDraft(), avatars: [EXAMPLE_AVATAR], defaultAvatarId: EXAMPLE_AVATAR.id, favorites: [] };
+  // 예시 주민대표는 넣지 않는다. 사진을 올리거나 특징을 입력할 때 처음 만들어진다.
+  return { draft: initialDraft(), avatars: [], defaultAvatarId: null, favorites: [] };
+}
+
+/** 사용자가 처음 주민대표를 만들 때 쓰는 빈 주민대표 */
+export function newAvatar(photoUrl?: string): Avatar {
+  return { id: `avatar-${Date.now()}`, name: '나의 대표', status: 'draft', photoUrl, features: emptyFeatures(), isExample: false };
 }
 
 export function appReducer(state: AppState, action: AppAction): AppState {

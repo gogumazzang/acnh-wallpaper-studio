@@ -98,7 +98,8 @@ export function buildPrompt(draft: SceneDraft, ctx: PromptContext): PromptBuild 
     charParts.push('No characters: a pure landscape with no player character, no villagers, no people and no animals.');
   } else {
     if (draft.cast === 'avatar') charParts.push('Only the player character appears; no villagers.');
-    if (draft.cast === 'villagers') charParts.push('Only the villagers above appear; no player character.');
+    if (draft.cast === 'villagers' || (draft.cast === 'both' && !avatar && chosen.length > 0))
+      charParts.push('Only the villagers above appear; no player character.');
     if (charParts.length === 0) charParts.push('No characters selected yet.');
   }
   blocks.push({ key: 'characters', label: '캐릭터 · 형태 보존', text: charParts.join(' ') });
