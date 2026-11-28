@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { villagerIconUrl } from '../data/villagers';
+import { SHOW_VILLAGER_ICONS, villagerIconUrl } from '../data/villagers';
 import { Placeholder } from '../ui';
 
 /**
@@ -8,6 +8,7 @@ import { Placeholder } from '../ui';
  */
 export function VillagerImage({ id, name }: { id: string; name: string }) {
   const [state, setState] = useState<'loading' | 'ok' | 'failed'>('loading');
+  if (!SHOW_VILLAGER_ICONS) return <Placeholder kind="image" text={name} />;
   if (state === 'failed') return <Placeholder kind="fail" />;
   return (
     <div className={`vimg${state === 'ok' ? ' vimg--ok' : ''}`}>

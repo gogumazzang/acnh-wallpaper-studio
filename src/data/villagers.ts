@@ -25,9 +25,17 @@ export const VILLAGER_DATA_SOURCE = {
  * 주민 아이콘 이미지 (라이선스 B: Nintendo 이미지, 이용 허락 미확인 → 개인용 화면 표시만).
  * 저장소·앱에 이미지를 넣지 않고, 화면에서 외부 주소로 바로 불러온다.
  */
+/**
+ * 공개 사이트(GitHub Pages) 빌드에서는 VITE_VILLAGER_ICONS=off로 아이콘을 끈다.
+ * 개인용 조건(라이선스 B)을 공개 주소에서 지킬 수 없기 때문이다.
+ */
+export const SHOW_VILLAGER_ICONS = import.meta.env.VITE_VILLAGER_ICONS !== 'off';
+
 export const VILLAGER_IMAGE_SOURCE = {
   host: 'acnhcdn.com',
-  note: '주민 이미지는 개인용 화면 표시만 해요. 앱에 저장하지 않고 acnhcdn.com에서 바로 불러와요. 이미지 권리는 Nintendo에 있어요.',
+  note: SHOW_VILLAGER_ICONS
+    ? '주민 이미지는 개인용 화면 표시만 해요. 앱에 저장하지 않고 acnhcdn.com에서 바로 불러와요. 이미지 권리는 Nintendo에 있어요.'
+    : '공개 사이트에서는 주민 이미지를 불러오지 않고 이름만 보여 줘요.',
 };
 
 export const villagerIconUrl = (id: string) => `https://acnhcdn.com/latest/NpcIcon/${encodeURIComponent(id)}.png`;

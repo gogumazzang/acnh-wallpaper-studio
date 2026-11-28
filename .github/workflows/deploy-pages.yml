@@ -28,6 +28,9 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+        env:
+          # 공개 사이트에서는 주민 아이콘(Nintendo 이미지)을 불러오지 않는다
+          VITE_VILLAGER_ICONS: 'off'
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
