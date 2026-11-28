@@ -129,7 +129,12 @@ export const SCENE_CATEGORIES: SceneCategory[] = [
 ];
 
 export const ACTIONS: OptionItem[] = [
-  { id: 'hug', ko: '포옹', en: 'hugging' },
+  {
+    id: 'hug',
+    ko: '포옹',
+    // 2026-11-28 Canva 테스트: 'hugging' 한 단어는 팔이 어색하게 나와서, 팔·얼굴 위치를 구체적으로 적음(사용자 승인).
+    en: "a warm tight hug: arms wrapped around each other's shoulders and neck, cheeks gently nuzzling, both faces turned toward the camera and fully visible, arms clearly separate and correctly attached, no merged bodies",
+  },
   { id: 'hands', ko: '손잡기', en: 'holding hands' },
   { id: 'lean', ko: '기대기', en: 'leaning on each other' },
   { id: 'comfort', ko: '위로', en: 'comforting each other' },

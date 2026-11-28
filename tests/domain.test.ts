@@ -163,6 +163,15 @@ describe('buildPrompt', () => {
     expect(buildPrompt(initialDraft(), ctx).fullText).toContain('top 26%');
     expect(buildPrompt(apply([{ type: 'setRatio', ratio: 'pc' }]), ctx).fullText).not.toContain('for the clock');
   });
+
+  it('포옹을 고르면 팔·얼굴 위치까지 적힌 포옹 문장이 들어간다', () => {
+    const p = buildPrompt(
+      apply([{ type: 'toggleVillager', id: VILLAGERS[0].id }, { type: 'setAction', id: 'hug' }]),
+      ctx,
+    ).fullText;
+    expect(p).toContain("A warm tight hug: arms wrapped around each other's shoulders and neck, cheeks gently nuzzling");
+    expect(p).toContain('both faces turned toward the camera');
+  });
 });
 
 describe('getFrameLayout', () => {
