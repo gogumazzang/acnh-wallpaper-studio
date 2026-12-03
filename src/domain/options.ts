@@ -146,6 +146,7 @@ export const ACTIONS: OptionItem[] = [
   { id: 'fishing', ko: '낚시', en: 'fishing' },
   { id: 'camping', ko: '캠핑', en: 'camping' },
   { id: 'flowerview', ko: '꽃 구경', en: 'looking at flowers' },
+  // 셀카는 buildPrompt에서 위·아래 2단 휴대폰 셀카 구도로 따로 적음 (2026-12-03 사용자 승인)
   { id: 'selfie', ko: '셀카', en: 'taking a selfie' },
   { id: 'birthday', ko: '생일', en: 'celebrating a birthday' },
   { id: 'gift', ko: '선물', en: 'giving a present' },

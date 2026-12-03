@@ -66,6 +66,31 @@ function pickVillagers(draft: SceneDraft, ctx: PromptContext): Villager[] {
   return draft.villagerIds.map((id) => ctx.villagers.find((v) => v.id === id)).filter((v): v is Villager => Boolean(v));
 }
 
+/**
+ * 셀카: 위·아래 2단 휴대폰 셀카 구도 (2026-12-03 Canva 결과 MAHcqpDwtqs, 사용자 승인).
+ * 위 칸 = 휴대폰을 든 손과 화면 속 셀카, 아래 칸 = 같은 순간을 멀리 앞에서 본 모습.
+ * 'Taking a selfie'로 시작하는 긴 문장은 Canva 안전 필터에 한 번 걸려서, 통과한 짧은 문장 형태를 따름.
+ */
+function selfieText(draft: SceneDraft, holder: string, holderIsVillager: boolean, others: string[]): string {
+  const ratio = RATIOS.find((r) => r.id === draft.ratio)!;
+  const landscape = ratio.w > ratio.h;
+  const [first, second] = landscape ? ['Left panel', 'Right panel'] : ['Top panel', 'Bottom panel'];
+  const hand = holderIsVillager ? 'paw' : 'hand';
+  const poss = (n: string) => (n.endsWith('s') ? `${n}'` : `${n}'s`);
+  const faces = others.length ? `${poss(holder)} and ${others.map(poss).join(' and ')} smiling faces` : `${poss(holder)} smiling face`;
+  const together = others.length ? ` with ${joinList(others)} beside them, all smiling` : ', smiling';
+  const parts = [
+    `Two-panel image ${landscape ? 'side by side' : 'stacked vertically'} with a thin white border between and around the panels.`,
+    `${first}: close view of ${poss(holder)} ${hand} holding up a simple white smartphone in front of the viewer. The phone screen shows the selfie camera preview: ${faces} close up with the same scenery behind, a round white shutter button at the bottom of the screen. Generic phone, no logos or text.`,
+    `${second}: the same moment seen from the front at a distance: ${holder} standing in the scene holding the phone up high with one arm to take a selfie${together}. Whole body visible, feet on the ground.`,
+  ];
+  if (ratio.clockZone > 0)
+    parts.push(
+      `Keep the top ${Math.round(ratio.clockZone * 100)}% of the whole image as empty sky for the clock; the phone in the ${first.toLowerCase()} stays smaller and lower so it does not reach the top edge.`,
+    );
+  return parts.join(' ');
+}
+
 export function buildPrompt(draft: SceneDraft, ctx: PromptContext): PromptBuild {
   const notes: string[] = [];
   const blocks: PromptBlock[] = [];
@@ -121,7 +146,15 @@ export function buildPrompt(draft: SceneDraft, ctx: PromptContext): PromptBuild 
   // 4. 상호작용 · 구도 (풍경만이면 캐릭터 문장을 넣지 않는다)
   const compParts: string[] = [];
   const comp = COMPOSITIONS.find((c) => c.id === draft.composition)!;
-  if (withChars) {
+  if (withChars && draft.actionId === 'selfie') {
+    // 휴대폰을 드는 사람: 고른 첫 주민, 주민이 없으면 주민대표
+    const names = chosen.map((v) => v.nameEn);
+    const holderIsVillager = names.length > 0;
+    const holder = holderIsVillager ? names[0] : 'the player character';
+    const others = [...(holderIsVillager ? names.slice(1) : []), ...(holderIsVillager && avatar ? ['the player character'] : [])];
+    compParts.push(selfieText(draft, holder, holderIsVillager, others));
+    compParts.push('Consistent lighting and shadows on every character, no overlapping faces or hands, no distorted joints.');
+  } else if (withChars) {
     if (draft.actionId) {
       const act =
         draft.actionId === CUSTOM
@@ -143,7 +176,7 @@ export function buildPrompt(draft: SceneDraft, ctx: PromptContext): PromptBuild 
   // 5. 출력 · 금지
   const ratio = RATIOS.find((r) => r.id === draft.ratio)!;
   const outParts = [`Output: ${ratio.en}.`];
-  if (ratio.clockZone > 0)
+  if (ratio.clockZone > 0 && !(withChars && draft.actionId === 'selfie'))
     outParts.push(
       withChars
         ? `Keep the top ${Math.round(ratio.clockZone * 100)}% of the image free of characters for the clock.`

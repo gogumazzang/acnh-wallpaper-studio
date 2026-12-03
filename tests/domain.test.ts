@@ -184,6 +184,36 @@ describe('buildPrompt', () => {
   });
 });
 
+describe('셀카 2단 구도', () => {
+  const ctx = { avatar: EXAMPLE_AVATAR, villagers: VILLAGERS };
+  it('주민이 있으면 첫 주민이 휴대폰을 들고, 위·아래 2단으로 적힌다', () => {
+    const v = VILLAGERS[0];
+    const p = buildPrompt(apply([{ type: 'toggleVillager', id: v.id }, { type: 'setAction', id: 'selfie' }, { type: 'setRatio', ratio: 'lock' }]), ctx).fullText;
+    expect(p).toContain('Two-panel image stacked vertically with a thin white border');
+    expect(p).toContain(`Top panel: close view of ${v.nameEn}'s paw holding up a simple white smartphone`);
+    expect(p).toContain('round white shutter button');
+    expect(p).toContain('Generic phone, no logos or text.');
+    expect(p).toContain(`Bottom panel: the same moment seen from the front at a distance: ${v.nameEn} standing`);
+    expect(p).toContain('with the player character beside them');
+    expect(p).toContain('Keep the top 30% of the whole image as empty sky');
+    expect(p).not.toContain('Taking a selfie');
+    expect(p.match(/Keep the top/g)).toHaveLength(1);
+  });
+
+  it('주민대표만이면 주민대표가 손으로 휴대폰을 든다', () => {
+    const p = buildPrompt(apply([{ type: 'setCast', cast: 'avatar' }, { type: 'setAction', id: 'selfie' }]), ctx).fullText;
+    expect(p).toContain("Top panel: close view of the player character's hand holding up");
+    expect(p).toContain('Keep the top 26%');
+  });
+
+  it('PC 비율은 좌우 2단으로 적힌다', () => {
+    const p = buildPrompt(apply([{ type: 'toggleVillager', id: VILLAGERS[0].id }, { type: 'setAction', id: 'selfie' }, { type: 'setRatio', ratio: 'pc' }]), ctx).fullText;
+    expect(p).toContain('side by side');
+    expect(p).toContain('Left panel:');
+    expect(p).not.toContain('Keep the top');
+  });
+});
+
 describe('getFrameLayout', () => {
   it('캐릭터 자리는 항상 프레임 안에 있다', () => {
     for (const r of RATIOS)
@@ -229,5 +259,13 @@ describe('주민 데이터', () => {
     const text = buildPrompt(d, { villagers: VILLAGERS }).blocks.find((b) => b.key === 'characters')!.text;
     expect(text).toContain('Kid Cat (the cat villager) and Ace (the bird villager)');
     expect(findVillager(ace.id)?.nameKo).toBe('페더');
+  });
+});
+
+describe('셀카 소유격', () => {
+  it('s로 끝나는 이름은 Stitches\' paw 처럼 적는다', () => {
+    const st = VILLAGERS.find((v) => v.nameEn === 'Stitches')!;
+    const p = buildPrompt(apply([{ type: 'toggleVillager', id: st.id }, { type: 'setAction', id: 'selfie' }]), { avatar: EXAMPLE_AVATAR, villagers: VILLAGERS }).fullText;
+    expect(p).toContain("close view of Stitches' paw");
   });
 });
