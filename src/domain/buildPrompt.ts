@@ -4,6 +4,8 @@ import type { Villager } from '../data/villagers';
 import {
   ACTIONS,
   COMPOSITIONS,
+  EXPRESSIONS,
+  LAYOUTS,
   POSITIONS,
   RATIOS,
   SCENE_CATEGORIES,
@@ -127,6 +129,8 @@ export function buildPrompt(draft: SceneDraft, ctx: PromptContext): PromptBuild 
       charParts.push('Only the villagers above appear; no player character.');
     if (charParts.length === 0) charParts.push('No characters selected yet.');
   }
+  const expr = withChars ? EXPRESSIONS.find((e) => e.id === draft.expression) : undefined;
+  if (expr?.en) charParts.push(`Expression: ${expr.en}; every other feature stays exactly the same.`);
   blocks.push({ key: 'characters', label: '캐릭터 · 형태 보존', text: charParts.join(' ') });
 
   // 3. 장면
@@ -146,7 +150,31 @@ export function buildPrompt(draft: SceneDraft, ctx: PromptContext): PromptBuild 
   // 4. 상호작용 · 구도 (풍경만이면 캐릭터 문장을 넣지 않는다)
   const compParts: string[] = [];
   const comp = COMPOSITIONS.find((c) => c.id === draft.composition)!;
-  if (withChars && draft.actionId === 'selfie') {
+  const layout = withChars ? draft.layout : 'single';
+  const ratioInfo = RATIOS.find((r) => r.id === draft.ratio)!;
+  const clockPct = Math.round(ratioInfo.clockZone * 100);
+  if (layout === 'story4') {
+    // 4컷 이야기 (2026-12-03 승인): 2×2, 얇은 흰 테두리, 칸마다 장면, 글자·말풍선 없음
+    const spots = ['top left', 'top right', 'bottom left', 'bottom right'];
+    compParts.push('Four-panel story in a 2x2 grid with thin white borders between and around the panels. No text, no speech bubbles, no captions.');
+    draft.panels.forEach((t, i) => {
+      const text = t.trim();
+      compParts.push(`Panel ${i + 1} (${spots[i]}): ${text ? `"${text}"` : 'a moment that continues the story'}.`);
+    });
+    if (draft.actionId) {
+      const act = draft.actionId === CUSTOM ? draft.actionCustom.trim() && `"${draft.actionCustom.trim()}"` : ACTIONS.find((a) => a.id === draft.actionId)?.en;
+      if (act) compParts.push(`Throughout the story: ${act}.`);
+    }
+    compParts.push('The same characters keep identical designs and outfits in every panel. Whole bodies visible, feet on the ground, no distorted joints.');
+  } else if (layout === 'dialogue') {
+    // 대사창 배경 (2026-12-03 승인): 배경만 생성하고 대사창은 앱이 따로 그려 겹친다
+    if (draft.actionId) {
+      const act = draft.actionId === CUSTOM ? draft.actionCustom.trim() && `"${draft.actionCustom.trim()}"` : ACTIONS.find((a) => a.id === draft.actionId)?.en;
+      if (act) compParts.push(`${act.charAt(0).toUpperCase()}${act.slice(1)}, with natural poses.`);
+    }
+    compParts.push('Characters medium-sized in the lower part of the image, whole bodies visible, no distorted joints.');
+    compParts.push(`Keep the upper part of the image, from the top down to about 60%, calm and simple (open sky or a plain wall) with no characters or important objects, because dialogue boxes will be placed there later.`);
+  } else if (withChars && draft.actionId === 'selfie') {
     // 휴대폰을 드는 사람: 고른 첫 주민, 주민이 없으면 주민대표
     const names = chosen.map((v) => v.nameEn);
     const holderIsVillager = names.length > 0;
@@ -176,7 +204,10 @@ export function buildPrompt(draft: SceneDraft, ctx: PromptContext): PromptBuild 
   // 5. 출력 · 금지
   const ratio = RATIOS.find((r) => r.id === draft.ratio)!;
   const outParts = [`Output: ${ratio.en}.`];
-  if (ratio.clockZone > 0 && !(withChars && draft.actionId === 'selfie'))
+  if (layout === 'story4' && ratio.clockZone > 0)
+    outParts.push(`Keep a plain band of open sky across the top ${clockPct}% of the whole image, above the 2x2 grid, for the clock; the panels start below it.`);
+  if (layout === 'dialogue') outParts.push('No text, letters, speech bubbles or dialogue boxes in the image.');
+  if (ratio.clockZone > 0 && layout === 'single' && !(withChars && draft.actionId === 'selfie'))
     outParts.push(
       withChars
         ? `Keep the top ${Math.round(ratio.clockZone * 100)}% of the image free of characters for the clock.`
@@ -213,6 +244,8 @@ export function koreanSummary(draft: SceneDraft, ctx: PromptContext): string {
     const a = draft.actionId === CUSTOM ? draft.actionCustom.trim() : ACTIONS.find((x) => x.id === draft.actionId)?.ko;
     if (a) parts.push(a);
   }
+  if (withChars && draft.layout !== 'single') parts.push(LAYOUTS.find((l) => l.id === draft.layout)!.label);
+  if (withChars && draft.expression !== 'default') parts.push(EXPRESSIONS.find((e) => e.id === draft.expression)?.ko ?? '');
   if (withChars) {
     parts.push(SIZES.find((s) => s.id === draft.size)!.label);
     parts.push(POSITIONS.find((p) => p.id === draft.position)!.label);

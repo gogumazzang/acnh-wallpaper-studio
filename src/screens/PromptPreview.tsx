@@ -4,6 +4,8 @@ import { buildPrompt, koreanSummary } from '../domain/buildPrompt';
 import { useDefaultAvatar, useDraft } from '../state/AppState';
 import { Button, LinkButton, StatusBanner, StepBar } from '../ui';
 import { Link } from 'react-router-dom';
+import { castHasCharacters } from '../domain/options';
+import { DialogueMaker } from './DialogueMaker';
 
 type CopyState = 'idle' | 'done' | 'failed';
 
@@ -34,6 +36,11 @@ export function PromptPreview() {
   const build = useMemo(() => buildPrompt(draft, ctx), [draft, ctx]);
   const summary = useMemo(() => koreanSummary(draft, ctx), [draft, ctx]);
   const [copy, setCopy] = useState<CopyState>('idle');
+  const showDialogue = draft.layout === 'dialogue' && castHasCharacters(draft.cast);
+  const dialogue = useMemo(
+    () => ({ ...draft.dialogue, name: draft.dialogue.name.trim() || (VILLAGERS.find((v) => v.id === draft.villagerIds[0])?.nameKo ?? '') }),
+    [draft.dialogue, draft.villagerIds],
+  );
 
   async function onCopy() {
     try {
@@ -89,6 +96,7 @@ export function PromptPreview() {
           {copy === 'done' && '✓ 복사했어요'}
           {copy === 'failed' && '복사하지 못했어요. 프롬프트를 길게 눌러 직접 복사해 주세요.'}
         </p>
+        {showDialogue && <DialogueMaker dialogue={dialogue} />}
       </div>
       <div className="bottom-bar">
         <LinkButton to="/create/composition" variant="back">

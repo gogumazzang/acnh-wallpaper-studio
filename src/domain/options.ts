@@ -46,6 +46,7 @@ export const SCENE_CATEGORIES: SceneCategory[] = [
     multi: false,
     allowCustom: false,
     items: [
+      { id: 'earlydawn', ko: '이른 새벽', en: 'in the very early dawn before sunrise, with dim bluish light' },
       { id: 'dawn', ko: '새벽', en: 'at dawn' },
       { id: 'morning', ko: '아침', en: 'in the morning' },
       { id: 'noon', ko: '낮', en: 'at midday' },
@@ -155,6 +156,39 @@ export const ACTIONS: OptionItem[] = [
   { id: 'sunsetwatch', ko: '노을', en: 'watching the sunset' },
   { id: 'stargaze', ko: '별보기', en: 'stargazing' },
   { id: 'cheer', ko: '응원', en: 'cheering' },
+  // 2026-12-03 사용자 승인 포즈: 몸 앞으로, 한 팔 앞으로, 한 다리 뒤로, ^^ 웃음
+  {
+    id: 'hop',
+    ko: '총총 뛰기',
+    en: 'happily skipping along mid-hop: body leaning forward, one arm swinging forward, one leg kicked back, smiling with eyes closed in ^^ arcs',
+  },
+  // 2026-12-03 사용자 승인 장면: 달력 종이가 한 장씩 날아가고 노트에 글씨를 가득 적음
+  {
+    id: 'writenote',
+    ko: '노트에 이름 적기',
+    en: 'sitting at a desk writing in a notebook with a pencil; open notebooks filled with handwriting all over the desk, and calendar pages flying away one by one through the air to show time passing',
+  },
+];
+
+/**
+ * 그림 구성 (2026-12-03 사용자 승인).
+ * single = 한 장, story4 = 2×2 4컷 이야기, dialogue = 위쪽을 비운 배경 + 앱이 그리는 대사창
+ */
+export const LAYOUTS = [
+  { id: 'single', label: '한 장', hint: '그림 한 장으로 만들어요.' },
+  { id: 'story4', label: '4컷 이야기', hint: '2×2 네 칸에 이야기를 담아요. 글자와 말풍선은 넣지 않아요.' },
+  { id: 'dialogue', label: '대사창', hint: '배경은 위쪽을 비워 만들고, 대사창은 앱이 그려서 겹쳐요. AI는 한글을 깨뜨려요.' },
+] as const;
+export type LayoutId = (typeof LAYOUTS)[number]['id'];
+
+/** 표정 (2026-12-03 패치로 확인한 표정들). default = 원래 눈 그대로 */
+export const EXPRESSIONS: OptionItem[] = [
+  { id: 'default', ko: '기본 눈', en: '' },
+  { id: 'happy', ko: '^^ 웃는 눈', en: 'smiling happily with eyes closed in upward ^^ arcs' },
+  { id: 'shut', ko: '꼭 감은 눈', en: 'eyes squeezed tightly shut' },
+  { id: 'flower', ko: '꽃 모양 눈', en: 'sparkling flower-shaped eyes' },
+  { id: 'blush', ko: '볼 빨개진 찡그린 눈', en: 'rosy blushing cheeks with scrunched, squinting eyes' },
+  { id: 'teary', ko: '울먹임', en: 'teary-eyed and about to cry: shiny welling tears in the eyes and a small trembling mouth' },
 ];
 
 export const SIZES = [
