@@ -7,6 +7,7 @@ import {
   castHasVillagers,
   type CastId,
   type CompositionId,
+  type LayoutId,
   type ModeId,
   type PositionId,
   type RatioId,
@@ -32,6 +33,14 @@ export type SceneDraft = {
   position: PositionId;
   composition: CompositionId;
   ratio: RatioId;
+  /** 그림 구성: 한 장 / 4컷 이야기 / 대사창 */
+  layout: LayoutId;
+  /** 4컷 이야기: 칸마다 장면 설명 (4칸) */
+  panels: string[];
+  /** 표정 (EXPRESSIONS id) */
+  expression: string;
+  /** 대사창: 이름표, 대사 3칸, 말버릇 */
+  dialogue: { name: string; lines: string[]; catchphrase: string };
   /** 랜덤으로 채워진 카테고리 (요약 카드에 "랜덤으로 고름" 표시) */
   randomized: SceneCategoryId[];
 };
@@ -54,6 +63,10 @@ export function initialDraft(): SceneDraft {
     position: 'lower',
     composition: 'balanced',
     ratio: 'mobile',
+    layout: 'single',
+    panels: ['', '', '', ''],
+    expression: 'default',
+    dialogue: { name: '', lines: ['', '', ''], catchphrase: '' },
     randomized: [],
   };
 }
@@ -73,6 +86,12 @@ export type DraftAction =
   | { type: 'setPosition'; position: PositionId }
   | { type: 'setComposition'; composition: CompositionId }
   | { type: 'setRatio'; ratio: RatioId }
+  | { type: 'setLayout'; layout: LayoutId }
+  | { type: 'setPanel'; index: number; text: string }
+  | { type: 'setExpression'; id: string }
+  | { type: 'setDialogueName'; text: string }
+  | { type: 'setDialogueLine'; index: number; text: string }
+  | { type: 'setCatchphrase'; text: string }
   | { type: 'reset' };
 
 /** 모드별 주민 최대 인원 */
@@ -93,6 +112,8 @@ export function draftReducer(state: SceneDraft, action: DraftAction): SceneDraft
         villagerIds: castHasVillagers(action.cast) ? state.villagerIds : [],
         actionId: castHasCharacters(action.cast) ? state.actionId : null,
         actionCustom: castHasCharacters(action.cast) ? state.actionCustom : '',
+        // 풍경만이면 4컷·대사창은 쓸 수 없다
+        layout: castHasCharacters(action.cast) ? state.layout : 'single',
       };
     case 'setVillagerMode': {
       const limit = villagerLimit(action.mode);
@@ -141,6 +162,18 @@ export function draftReducer(state: SceneDraft, action: DraftAction): SceneDraft
       return { ...state, composition: action.composition };
     case 'setRatio':
       return { ...state, ratio: action.ratio };
+    case 'setLayout':
+      return { ...state, layout: action.layout };
+    case 'setPanel':
+      return { ...state, panels: state.panels.map((t, i) => (i === action.index ? action.text : t)) };
+    case 'setExpression':
+      return { ...state, expression: action.id };
+    case 'setDialogueName':
+      return { ...state, dialogue: { ...state.dialogue, name: action.text } };
+    case 'setDialogueLine':
+      return { ...state, dialogue: { ...state.dialogue, lines: state.dialogue.lines.map((t, i) => (i === action.index ? action.text : t)) } };
+    case 'setCatchphrase':
+      return { ...state, dialogue: { ...state.dialogue, catchphrase: action.text } };
     case 'reset':
       return initialDraft();
   }

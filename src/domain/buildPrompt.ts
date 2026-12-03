@@ -4,6 +4,8 @@ import type { Villager } from '../data/villagers';
 import {
   ACTIONS,
   COMPOSITIONS,
+  EXPRESSIONS,
+  LAYOUTS,
   POSITIONS,
   RATIOS,
   SCENE_CATEGORIES,
@@ -66,6 +68,31 @@ function pickVillagers(draft: SceneDraft, ctx: PromptContext): Villager[] {
   return draft.villagerIds.map((id) => ctx.villagers.find((v) => v.id === id)).filter((v): v is Villager => Boolean(v));
 }
 
+/**
+ * 셀카: 위·아래 2단 휴대폰 셀카 구도 (2026-12-03 Canva 결과 MAHcqpDwtqs, 사용자 승인).
+ * 위 칸 = 휴대폰을 든 손과 화면 속 셀카, 아래 칸 = 같은 순간을 멀리 앞에서 본 모습.
+ * 'Taking a selfie'로 시작하는 긴 문장은 Canva 안전 필터에 한 번 걸려서, 통과한 짧은 문장 형태를 따름.
+ */
+function selfieText(draft: SceneDraft, holder: string, holderIsVillager: boolean, others: string[]): string {
+  const ratio = RATIOS.find((r) => r.id === draft.ratio)!;
+  const landscape = ratio.w > ratio.h;
+  const [first, second] = landscape ? ['Left panel', 'Right panel'] : ['Top panel', 'Bottom panel'];
+  const hand = holderIsVillager ? 'paw' : 'hand';
+  const poss = (n: string) => (n.endsWith('s') ? `${n}'` : `${n}'s`);
+  const faces = others.length ? `${poss(holder)} and ${others.map(poss).join(' and ')} smiling faces` : `${poss(holder)} smiling face`;
+  const together = others.length ? ` with ${joinList(others)} beside them, all smiling` : ', smiling';
+  const parts = [
+    `Two-panel image ${landscape ? 'side by side' : 'stacked vertically'} with a thin white border between and around the panels.`,
+    `${first}: close view of ${poss(holder)} ${hand} holding up a simple white smartphone in front of the viewer. The phone screen shows the selfie camera preview: ${faces} close up with the same scenery behind, a round white shutter button at the bottom of the screen. Generic phone, no logos or text.`,
+    `${second}: the same moment seen from the front at a distance: ${holder} standing in the scene holding the phone up high with one arm to take a selfie${together}. Whole body visible, feet on the ground.`,
+  ];
+  if (ratio.clockZone > 0)
+    parts.push(
+      `Keep the top ${Math.round(ratio.clockZone * 100)}% of the whole image as empty sky for the clock; the phone in the ${first.toLowerCase()} stays smaller and lower so it does not reach the top edge.`,
+    );
+  return parts.join(' ');
+}
+
 export function buildPrompt(draft: SceneDraft, ctx: PromptContext): PromptBuild {
   const notes: string[] = [];
   const blocks: PromptBlock[] = [];
@@ -102,6 +129,8 @@ export function buildPrompt(draft: SceneDraft, ctx: PromptContext): PromptBuild 
       charParts.push('Only the villagers above appear; no player character.');
     if (charParts.length === 0) charParts.push('No characters selected yet.');
   }
+  const expr = withChars ? EXPRESSIONS.find((e) => e.id === draft.expression) : undefined;
+  if (expr?.en) charParts.push(`Expression: ${expr.en}; every other feature stays exactly the same.`);
   blocks.push({ key: 'characters', label: '캐릭터 · 형태 보존', text: charParts.join(' ') });
 
   // 3. 장면
@@ -121,7 +150,39 @@ export function buildPrompt(draft: SceneDraft, ctx: PromptContext): PromptBuild 
   // 4. 상호작용 · 구도 (풍경만이면 캐릭터 문장을 넣지 않는다)
   const compParts: string[] = [];
   const comp = COMPOSITIONS.find((c) => c.id === draft.composition)!;
-  if (withChars) {
+  const layout = withChars ? draft.layout : 'single';
+  const ratioInfo = RATIOS.find((r) => r.id === draft.ratio)!;
+  const clockPct = Math.round(ratioInfo.clockZone * 100);
+  if (layout === 'story4') {
+    // 4컷 이야기 (2026-12-03 승인): 2×2, 얇은 흰 테두리, 칸마다 장면, 글자·말풍선 없음
+    const spots = ['top left', 'top right', 'bottom left', 'bottom right'];
+    compParts.push('Four-panel story in a 2x2 grid with thin white borders between and around the panels. No text, no speech bubbles, no captions.');
+    draft.panels.forEach((t, i) => {
+      const text = t.trim();
+      compParts.push(`Panel ${i + 1} (${spots[i]}): ${text ? `"${text}"` : 'a moment that continues the story'}.`);
+    });
+    if (draft.actionId) {
+      const act = draft.actionId === CUSTOM ? draft.actionCustom.trim() && `"${draft.actionCustom.trim()}"` : ACTIONS.find((a) => a.id === draft.actionId)?.en;
+      if (act) compParts.push(`Throughout the story: ${act}.`);
+    }
+    compParts.push('The same characters keep identical designs and outfits in every panel. Whole bodies visible, feet on the ground, no distorted joints.');
+  } else if (layout === 'dialogue') {
+    // 대사창 배경 (2026-12-03 승인): 배경만 생성하고 대사창은 앱이 따로 그려 겹친다
+    if (draft.actionId) {
+      const act = draft.actionId === CUSTOM ? draft.actionCustom.trim() && `"${draft.actionCustom.trim()}"` : ACTIONS.find((a) => a.id === draft.actionId)?.en;
+      if (act) compParts.push(`${act.charAt(0).toUpperCase()}${act.slice(1)}, with natural poses.`);
+    }
+    compParts.push('Characters medium-sized in the lower part of the image, whole bodies visible, no distorted joints.');
+    compParts.push(`Keep the upper part of the image, from the top down to about 60%, calm and simple (open sky or a plain wall) with no characters or important objects, because dialogue boxes will be placed there later.`);
+  } else if (withChars && draft.actionId === 'selfie') {
+    // 휴대폰을 드는 사람: 고른 첫 주민, 주민이 없으면 주민대표
+    const names = chosen.map((v) => v.nameEn);
+    const holderIsVillager = names.length > 0;
+    const holder = holderIsVillager ? names[0] : 'the player character';
+    const others = [...(holderIsVillager ? names.slice(1) : []), ...(holderIsVillager && avatar ? ['the player character'] : [])];
+    compParts.push(selfieText(draft, holder, holderIsVillager, others));
+    compParts.push('Consistent lighting and shadows on every character, no overlapping faces or hands, no distorted joints.');
+  } else if (withChars) {
     if (draft.actionId) {
       const act =
         draft.actionId === CUSTOM
@@ -143,7 +204,10 @@ export function buildPrompt(draft: SceneDraft, ctx: PromptContext): PromptBuild 
   // 5. 출력 · 금지
   const ratio = RATIOS.find((r) => r.id === draft.ratio)!;
   const outParts = [`Output: ${ratio.en}.`];
-  if (ratio.clockZone > 0)
+  if (layout === 'story4' && ratio.clockZone > 0)
+    outParts.push(`Keep a plain band of open sky across the top ${clockPct}% of the whole image, above the 2x2 grid, for the clock; the panels start below it.`);
+  if (layout === 'dialogue') outParts.push('No text, letters, speech bubbles or dialogue boxes in the image.');
+  if (ratio.clockZone > 0 && layout === 'single' && !(withChars && draft.actionId === 'selfie'))
     outParts.push(
       withChars
         ? `Keep the top ${Math.round(ratio.clockZone * 100)}% of the image free of characters for the clock.`
@@ -180,6 +244,8 @@ export function koreanSummary(draft: SceneDraft, ctx: PromptContext): string {
     const a = draft.actionId === CUSTOM ? draft.actionCustom.trim() : ACTIONS.find((x) => x.id === draft.actionId)?.ko;
     if (a) parts.push(a);
   }
+  if (withChars && draft.layout !== 'single') parts.push(LAYOUTS.find((l) => l.id === draft.layout)!.label);
+  if (withChars && draft.expression !== 'default') parts.push(EXPRESSIONS.find((e) => e.id === draft.expression)?.ko ?? '');
   if (withChars) {
     parts.push(SIZES.find((s) => s.id === draft.size)!.label);
     parts.push(POSITIONS.find((p) => p.id === draft.position)!.label);

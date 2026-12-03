@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { EXAMPLE_AVATAR } from '../src/data/samples';
 import { PERSONALITY_KO, SPECIES_KO, VILLAGERS, findVillager } from '../src/data/villagers';
 import { buildPrompt } from '../src/domain/buildPrompt';
+import { dialogueBoxes } from '../src/domain/dialogueOverlay';
 import { getConflicts, randomScene } from '../src/domain/compatibility';
 import { getFrameLayout } from '../src/domain/layout';
 import { RATIOS, SCENE_CATEGORIES, findItem } from '../src/domain/options';
@@ -184,6 +185,36 @@ describe('buildPrompt', () => {
   });
 });
 
+describe('셀카 2단 구도', () => {
+  const ctx = { avatar: EXAMPLE_AVATAR, villagers: VILLAGERS };
+  it('주민이 있으면 첫 주민이 휴대폰을 들고, 위·아래 2단으로 적힌다', () => {
+    const v = VILLAGERS[0];
+    const p = buildPrompt(apply([{ type: 'toggleVillager', id: v.id }, { type: 'setAction', id: 'selfie' }, { type: 'setRatio', ratio: 'lock' }]), ctx).fullText;
+    expect(p).toContain('Two-panel image stacked vertically with a thin white border');
+    expect(p).toContain(`Top panel: close view of ${v.nameEn}'s paw holding up a simple white smartphone`);
+    expect(p).toContain('round white shutter button');
+    expect(p).toContain('Generic phone, no logos or text.');
+    expect(p).toContain(`Bottom panel: the same moment seen from the front at a distance: ${v.nameEn} standing`);
+    expect(p).toContain('with the player character beside them');
+    expect(p).toContain('Keep the top 30% of the whole image as empty sky');
+    expect(p).not.toContain('Taking a selfie');
+    expect(p.match(/Keep the top/g)).toHaveLength(1);
+  });
+
+  it('주민대표만이면 주민대표가 손으로 휴대폰을 든다', () => {
+    const p = buildPrompt(apply([{ type: 'setCast', cast: 'avatar' }, { type: 'setAction', id: 'selfie' }]), ctx).fullText;
+    expect(p).toContain("Top panel: close view of the player character's hand holding up");
+    expect(p).toContain('Keep the top 26%');
+  });
+
+  it('PC 비율은 좌우 2단으로 적힌다', () => {
+    const p = buildPrompt(apply([{ type: 'toggleVillager', id: VILLAGERS[0].id }, { type: 'setAction', id: 'selfie' }, { type: 'setRatio', ratio: 'pc' }]), ctx).fullText;
+    expect(p).toContain('side by side');
+    expect(p).toContain('Left panel:');
+    expect(p).not.toContain('Keep the top');
+  });
+});
+
 describe('getFrameLayout', () => {
   it('캐릭터 자리는 항상 프레임 안에 있다', () => {
     for (const r of RATIOS)
@@ -229,5 +260,67 @@ describe('주민 데이터', () => {
     const text = buildPrompt(d, { villagers: VILLAGERS }).blocks.find((b) => b.key === 'characters')!.text;
     expect(text).toContain('Kid Cat (the cat villager) and Ace (the bird villager)');
     expect(findVillager(ace.id)?.nameKo).toBe('페더');
+  });
+});
+
+describe('셀카 소유격', () => {
+  it('s로 끝나는 이름은 Stitches\' paw 처럼 적는다', () => {
+    const st = VILLAGERS.find((v) => v.nameEn === 'Stitches')!;
+    const p = buildPrompt(apply([{ type: 'toggleVillager', id: st.id }, { type: 'setAction', id: 'selfie' }]), { avatar: EXAMPLE_AVATAR, villagers: VILLAGERS }).fullText;
+    expect(p).toContain("close view of Stitches' paw");
+  });
+});
+
+describe('2026-12-03 추가: 4컷·대사창·표정·포즈', () => {
+  const ctx = { avatar: EXAMPLE_AVATAR, villagers: VILLAGERS };
+  const st = () => VILLAGERS.find((v) => v.nameEn === 'Stitches')!;
+
+  it('4컷 이야기는 2×2 칸, 칸마다 장면, 글자 없음, 시계 자리 하늘 띠가 들어간다', () => {
+    const d = apply([
+      { type: 'toggleVillager', id: st().id },
+      { type: 'setLayout', layout: 'story4' },
+      { type: 'setPanel', index: 0, text: 'Stitches builds a snowman' },
+      { type: 'setRatio', ratio: 'lock' },
+    ]);
+    const p = buildPrompt(d, ctx).fullText;
+    expect(p).toContain('Four-panel story in a 2x2 grid with thin white borders');
+    expect(p).toContain('No text, no speech bubbles, no captions.');
+    expect(p).toContain('Panel 1 (top left): "Stitches builds a snowman".');
+    expect(p).toContain('Panel 4 (bottom right)');
+    expect(p).toContain('plain band of open sky across the top 30% of the whole image');
+    expect(p.match(/Keep the top/g)).toBeNull();
+  });
+
+  it('대사창은 위쪽을 비우고 그림 속 글자·말풍선을 막는다', () => {
+    const p = buildPrompt(apply([{ type: 'toggleVillager', id: st().id }, { type: 'setLayout', layout: 'dialogue' }]), ctx).fullText;
+    expect(p).toContain('dialogue boxes will be placed there later');
+    expect(p).toContain('No text, letters, speech bubbles or dialogue boxes in the image.');
+  });
+
+  it('대사 상자: 빈 칸은 빼고 말버릇은 마지막 상자에 새 줄로 붙는다', () => {
+    expect(dialogueBoxes({ name: '패치', lines: ['하나', '', '셋'], catchphrase: '그런거죠' })).toEqual(['하나', '셋\n그런거죠']);
+    expect(dialogueBoxes({ name: '', lines: ['', '', ''], catchphrase: '' })).toEqual([]);
+  });
+
+  it('표정을 고르면 표정 문장이 들어가고, 기본이면 안 들어간다', () => {
+    const teary = buildPrompt(apply([{ type: 'toggleVillager', id: st().id }, { type: 'setExpression', id: 'teary' }]), ctx).fullText;
+    expect(teary).toContain('Expression: teary-eyed and about to cry');
+    const plain = buildPrompt(apply([{ type: 'toggleVillager', id: st().id }]), ctx).fullText;
+    expect(plain).not.toContain('Expression:');
+  });
+
+  it('총총 뛰기·노트 적기 행동과 이른 새벽이 있다', () => {
+    const p = buildPrompt(
+      apply([{ type: 'toggleVillager', id: st().id }, { type: 'setAction', id: 'writenote' }, { type: 'toggleSceneItem', category: 'time', itemId: 'earlydawn' }]),
+      ctx,
+    ).fullText;
+    expect(p).toContain('calendar pages flying away one by one');
+    expect(p).toContain('very early dawn');
+    expect(findItem('time', 'earlydawn')?.ko).toBe('이른 새벽');
+  });
+
+  it('풍경만으로 바꾸면 그림 구성이 한 장으로 돌아간다', () => {
+    const d = apply([{ type: 'setLayout', layout: 'story4' }, { type: 'setCast', cast: 'scenery' }]);
+    expect(d.layout).toBe('single');
   });
 });
