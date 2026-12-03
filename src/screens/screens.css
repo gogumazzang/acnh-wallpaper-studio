@@ -143,5 +143,10 @@
 }
 textarea.text-input {
   resize: vertical;
+  min-height: 6.2em;
+  height: auto;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  line-height: 1.45;
   font-family: var(--font-body);
 }
