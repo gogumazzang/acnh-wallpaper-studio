@@ -93,6 +93,38 @@ function selfieText(draft: SceneDraft, holder: string, holderIsVillager: boolean
   return parts.join(' ');
 }
 
+/** 상장 선물 행동 (2026-12-09 사용자 요청) */
+export const AWARD_ACTIONS = ['awardgive', 'awardhop'] as const;
+const isAward = (id: string | null) => id !== null && (AWARD_ACTIONS as readonly string[]).includes(id);
+
+/**
+ * 상장 건네기 / 상장 받고 방방 (2026-12-09, Canva 패치 예시 A=MAHdM6UVlLc, B=MAHdM-_6nQI).
+ * AI는 한글을 깨뜨리므로 상장은 글자 없는 빈 종이(크림색+남색 이중 테두리+금색 월계관 도장)로 그리고,
+ * 실제 상장 그림은 나중에 그 자리에 겹쳐 붙인다. 그래서 정면으로 반듯하게, 크게 들게 한다.
+ * 상장을 드는 캐릭터: 고른 첫 주민, 주민이 없으면 주민대표.
+ */
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
+function awardText(actionId: string, holder: string, holderIsVillager: boolean, others: string[]): string {
+  const hands = holderIsVillager ? 'paws' : 'hands';
+  const Holder = holder.charAt(0).toUpperCase() + holder.slice(1);
+  const paper =
+    'The certificate is a landscape blank cream-colored paper with a double navy-blue border and a small round gold laurel seal in the lower right corner, with no text, letters or numbers on it.';
+  const parts: string[] = [];
+  if (actionId === 'awardgive') {
+    parts.push(
+      `${Holder} stands close to the viewer, smiling warmly, as if presenting an award to the person looking at the screen. ${Holder} holds out a large landscape award certificate straight toward the viewer with both ${hands}, held flat and perfectly facing forward so the whole sheet is clearly visible. The certificate is wider than ${holder.endsWith('s') ? `${holder}'` : `${holder}'s`} body, covering the chest and belly.`,
+    );
+  } else {
+    parts.push(
+      `${Holder} has just received an award and is hopping happily in the air, both feet off the ground, with an open joyful smile and eyes closed in happy ^^ arcs. ${Holder} holds a landscape award certificate up high with both ${hands}, facing forward and as flat as possible. A few small sparkles around.`,
+    );
+  }
+  parts.push(paper);
+  if (others.length) parts.push(`${cap(joinList(others))} stand${others.length > 1 ? '' : 's'} beside, smiling and clapping.`);
+  return parts.join(' ');
+}
+
 export function buildPrompt(draft: SceneDraft, ctx: PromptContext): PromptBuild {
   const notes: string[] = [];
   const blocks: PromptBlock[] = [];
@@ -182,6 +214,20 @@ export function buildPrompt(draft: SceneDraft, ctx: PromptContext): PromptBuild 
     const others = [...(holderIsVillager ? names.slice(1) : []), ...(holderIsVillager && avatar ? ['the player character'] : [])];
     compParts.push(selfieText(draft, holder, holderIsVillager, others));
     compParts.push('Consistent lighting and shadows on every character, no overlapping faces or hands, no distorted joints.');
+  } else if (withChars && isAward(draft.actionId)) {
+    const names = chosen.map((v) => v.nameEn);
+    const holderIsVillager = names.length > 0;
+    const holder = holderIsVillager ? names[0] : 'the player character';
+    const others = [...(holderIsVillager ? names.slice(1) : []), ...(holderIsVillager && avatar ? ['the player character'] : [])];
+    compParts.push(awardText(draft.actionId!, holder, holderIsVillager, others));
+    compParts.push('Consistent lighting and shadows on every character, no distorted hands or joints.');
+    const pos = POSITIONS.find((p) => p.id === draft.position)!;
+    compParts.push(
+      draft.actionId === 'awardgive'
+        ? `Characters large, ${pos.en}, from head to knees; the background stays visible around them.`
+        : `Characters medium-sized, ${pos.en}, whole body visible; the background stays clearly visible.`,
+    );
+    notes.push('상장은 글자 없는 빈 종이로 그려져요. AI는 한글을 깨뜨려서, 실제 상장 그림은 만든 뒤에 그 자리에 겹쳐 붙여요.');
   } else if (withChars) {
     if (draft.actionId) {
       const act =

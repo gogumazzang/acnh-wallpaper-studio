@@ -162,6 +162,10 @@ export const ACTIONS: OptionItem[] = [
     ko: '총총 뛰기',
     en: 'happily skipping along mid-hop: body leaning forward, one arm swinging forward, one leg kicked back, smiling with eyes closed in ^^ arcs',
   },
+  // 2026-12-09 팬카페 상장 선물 (Canva 패치 예시 MAHdM6UVlLc, MAHdM-_6nQI).
+  // 상장은 글자 없는 빈 종이로 그리고, 실제 상장 그림은 나중에 겹쳐 붙임. 문장은 buildPrompt의 awardText에서 만듦.
+  { id: 'awardgive', ko: '상장 건네기', en: 'holding out a blank award certificate toward the viewer' },
+  { id: 'awardhop', ko: '상장 받고 방방', en: 'hopping happily with a blank award certificate' },
   // 2026-12-03 사용자 승인 장면: 달력 종이가 한 장씩 날아가고 노트에 글씨를 가득 적음
   {
     id: 'writenote',

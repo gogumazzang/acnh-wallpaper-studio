@@ -319,6 +319,23 @@ describe('2026-12-03 추가: 4컷·대사창·표정·포즈', () => {
     expect(findItem('time', 'earlydawn')?.ko).toBe('이른 새벽');
   });
 
+  it('상장 건네기: 고른 주민이 글자 없는 큰 상장을 정면으로 내밀고, 겹치기 안내가 붙는다', () => {
+    const b = buildPrompt(apply([{ type: 'toggleVillager', id: st().id }, { type: 'setAction', id: 'awardgive' }]), ctx);
+    expect(b.fullText).toContain(`${st().nameEn} holds out a large landscape award certificate straight toward the viewer with both paws`);
+    expect(b.fullText).toContain('no text, letters or numbers on it');
+    expect(b.fullText).toContain('Characters large');
+    expect(b.fullText).toContain('Keep the top 26%');
+    expect(b.notes.some((n) => n.includes('겹쳐 붙여요'))).toBe(true);
+  });
+
+  it('상장 받고 방방: 두 발이 떠 있고 ^^ 눈, 주민이 없으면 주민대표가 손으로 든다', () => {
+    const v = buildPrompt(apply([{ type: 'toggleVillager', id: st().id }, { type: 'setAction', id: 'awardhop' }]), ctx).fullText;
+    expect(v).toContain('both feet off the ground');
+    expect(v).toContain('^^');
+    const a = buildPrompt(apply([{ type: 'setCast', cast: 'avatar' }, { type: 'setAction', id: 'awardhop' }]), ctx).fullText;
+    expect(a).toContain('The player character holds a landscape award certificate up high with both hands');
+  });
+
   it('풍경만으로 바꾸면 그림 구성이 한 장으로 돌아간다', () => {
     const d = apply([{ type: 'setLayout', layout: 'story4' }, { type: 'setCast', cast: 'scenery' }]);
     expect(d.layout).toBe('single');
