@@ -20,7 +20,7 @@ export function Home() {
             새 월페이퍼 만들기
           </LinkButton>
           <LinkButton to="/painting" variant="back" className="btn--block">
-            사진 → 수채화 엽서 (GPT용)
+            Canva 그림 → 수채화 엽서 (GPT용)
           </LinkButton>
           {!avatar && (
             <p className="caption" style={{ margin: 0 }}>

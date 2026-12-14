@@ -29,12 +29,15 @@ export function PhotoToPainting() {
   return (
     <main className="screen">
       <header className="screen-head">
-        <h1 className="screen-title">사진 → 수채화 엽서</h1>
+        <h1 className="screen-title">수채화 엽서로 바꾸기</h1>
         <p className="body-sm" style={{ margin: 0, color: 'var(--ink-soft)' }}>
-          이미 있는 배경 그림을 ChatGPT에서 부드러운 그림 엽서로 바꿔요.
+          Canva로 먼저 만든 배경 그림을 ChatGPT에서 부드러운 그림 엽서로 바꿔요.
         </p>
       </header>
       <div className="screen-body">
+        <p className="caption" style={{ margin: 0 }}>
+          순서: ① Canva로 배경 그림 만들기 → ② 여기서 프롬프트 복사 → ③ ChatGPT에서 엽서로 바꾸기
+        </p>
         <section className="card stack" aria-label="고르기">
           <span className="caption">방향</span>
           <Segmented label="방향" options={PAINTING_ORIENTATIONS} value={orientation} onChange={(v) => { setOrientation(v); setCopy('idle'); }} />
@@ -67,7 +70,8 @@ export function PhotoToPainting() {
         <section className="card stack" aria-label="쓰는 방법">
           <span className="caption">쓰는 방법</span>
           <ol className="notes">
-            <li>ChatGPT를 열고 바꿀 배경 그림을 올려요.</li>
+            <li>먼저 Canva로 배경 그림을 만들고 내려받아요. (홈 → 새 월페이퍼 만들기)</li>
+            <li>ChatGPT를 열고 Canva에서 만든 그림을 올려요.</li>
             <li>복사한 프롬프트를 붙여 넣고 보내요.</li>
             <li>캐릭터 얼굴이나 무늬가 달라졌으면 "캐릭터는 원래 그림 그대로"라고 한 번 더 말해요.</li>
           </ol>

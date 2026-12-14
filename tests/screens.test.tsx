@@ -226,8 +226,9 @@ describe('사진 → 수채화 엽서 (GPT용)', () => {
   it('홈에서 들어가 방향·느낌을 바꾸면 프롬프트가 바뀐다', async () => {
     const user = userEvent.setup();
     renderAt('/');
-    await user.click(screen.getByRole('link', { name: '사진 → 수채화 엽서 (GPT용)' }));
-    expect(screen.getByRole('heading', { name: '사진 → 수채화 엽서' })).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: 'Canva 그림 → 수채화 엽서 (GPT용)' }));
+    expect(screen.getByRole('heading', { name: '수채화 엽서로 바꾸기' })).toBeInTheDocument();
+    expect(screen.getByText(/① Canva로 배경 그림 만들기 → ② 여기서 프롬프트 복사 → ③ ChatGPT/)).toBeInTheDocument();
     const box = screen.getByRole('region', { name: 'GPT용 프롬프트' });
     expect(box).toHaveTextContent('Landscape postcard, 3:2 ratio.');
 
@@ -242,5 +243,14 @@ describe('사진 → 수채화 엽서 (GPT용)', () => {
 
     await user.click(screen.getByRole('button', { name: '프롬프트 복사' }));
     expect(await screen.findByText('✓ 복사했어요')).toBeInTheDocument();
+  });
+});
+
+describe('순서: Canva 먼저, 그다음 GPT', () => {
+  it('프롬프트 미리보기 화면 끝에서 수채화 엽서 화면으로 이어진다', async () => {
+    const user = userEvent.setup();
+    renderAt('/create/prompt');
+    await user.click(screen.getByRole('link', { name: 'Canva 그림 → 수채화 엽서 (GPT용)' }));
+    expect(screen.getByRole('heading', { name: '수채화 엽서로 바꾸기' })).toBeInTheDocument();
   });
 });
