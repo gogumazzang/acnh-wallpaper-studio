@@ -175,10 +175,10 @@ export const BASE_ACTIONS: OptionItem[] = [
 ];
 
 /**
- * 계절 놀이 (2026-12-14 은정 님 요청). 물건 모양은 게임 속 모습 그대로 적는다.
+ * 계절 놀이 (2026-12-14 사용자 요청). 물건 모양은 게임 속 모습 그대로 적는다.
  * - 눈사람: 게임 속 눈사람(snowboy)은 동그란 눈덩이 2개를 쌓은 모양, 점 눈·빨간 세모 코·점 입 (Animal Crossing Wiki)
- * - 추수감사절: 주민들이 직접 요리하는 장면(프랭클린은 넣지 않음, 은정 님). 게임 속 주인공이 칠면조라 칠면조 요리는 넣지 않는다
- * - 꽃놀이·추수감사절 요리: 은정 님 요청으로 주민 3명 이상, 소품 다양하게 (앱에서 '여러 주민'으로 3명 고르기)
+ * - 추수감사절: 주민들이 직접 요리하는 장면(프랭클린은 넣지 않음, 사용자). 게임 속 주인공이 칠면조라 칠면조 요리는 넣지 않는다
+ * - 꽃놀이·추수감사절 요리: 사용자 요청으로 주민 3명 이상, 소품 다양하게 (앱에서 '여러 주민'으로 3명 고르기)
  * - 물놀이: 주민 옷을 바꾸지 않도록 수영복·잠수복 대신 얕은 물가에서 첨벙
  */
 export const SEASON_ACTIONS: (OptionItem & { season: string })[] = [
@@ -206,12 +206,12 @@ export const SEASON_ACTIONS: (OptionItem & { season: string })[] = [
     ko: '추수감사절 요리',
     en: 'cooking an autumn harvest feast together outdoors in the village plaza, each character doing a different task: stirring a big pot of pumpkin soup over a small campfire, carrying a tray of bread and apple pie, arranging fruit baskets. Props: a long wooden table with plates and cups, a basket of apples, a basket of mushrooms, pumpkins of different sizes, wooden crates, autumn leaf garlands and maple leaves on the ground. No roast turkey anywhere',
   },
-  // 2026-12-14 은정 님 요청: 크리스마스 = 집 문에 리스 달기. 게임 속 'festive wreath'(초록·빨강, 문 장식 가능, Nookipedia)
+  // 2026-12-14 사용자 요청: 크리스마스 = 집 문에 리스 달기. 게임 속 'festive wreath'(초록·빨강, 문 장식 가능, Nookipedia)
   {
     id: 'wreath',
     season: '겨울',
     ko: '사다리 타고 리스 달기',
-    // 2026-12-14 은정 님: 사다리 타고 리스 달기. 리스는 더 크리스마스 느낌으로(빨간 리본·빨강/금색 공·금색 방울·솔방울·호랑가시·전구). 뒷모습은 참고 그림이 없어 달라지므로 옆(3/4)에서 얼굴이 보이게, 집 전체가 보이게
+    // 2026-12-14 사용자: 사다리 타고 리스 달기. 리스는 더 크리스마스 느낌으로(빨간 리본·빨강/금색 공·금색 방울·솔방울·호랑가시·전구). 뒷모습은 참고 그림이 없어 달라지므로 옆(3/4)에서 얼굴이 보이게, 집 전체가 보이게
     en: "standing on a small wooden A-frame stepladder in front of the villager's house on a snowy day, hanging a Christmas festive wreath on the front door with both arms. Seen from the side at a three-quarter angle with the face turned toward the viewer and smiling, never seen from behind. The whole villager house is fully visible from roof to ground, nothing cropped. The wreath looks very Christmassy: a full, lush round wreath of deep green fir branches, a big glossy red velvet bow with long ribbon tails, shiny red and gold ornament balls, small gold jingle bells, brown pinecones, red holly berries with holly leaves, and tiny warm glowing fairy lights woven through it, large enough to see clearly. Snow on the roof and ground, a few small Christmas lights",
   },
   {
