@@ -408,3 +408,21 @@ describe('계절 놀이 (2026-12-14)', () => {
     expect(withAction('maple')).toContain('maple leaves');
   });
 });
+
+describe('꽃놀이·추수감사절은 3명 이상 권장', () => {
+  const ctx = { avatar: EXAMPLE_AVATAR, villagers: VILLAGERS };
+  it('주민이 3명보다 적으면 알려 주고, 3명이면 알리지 않는다', () => {
+    const one = buildPrompt(apply([{ type: 'toggleVillager', id: VILLAGERS[0].id }, { type: 'setAction', id: 'harvest' }]), ctx);
+    expect(one.notes.some((n) => n.includes('3명'))).toBe(true);
+    expect(one.fullText).toContain('Props:');
+    const three = buildPrompt(
+      apply([
+        { type: 'setVillagerMode', mode: 'multiple' } as DraftAction,
+        ...[0, 1, 2].map((i) => ({ type: 'toggleVillager', id: VILLAGERS[i].id }) as DraftAction),
+        { type: 'setAction', id: 'hanami' },
+      ]),
+      ctx,
+    );
+    expect(three.notes.some((n) => n.includes('3명'))).toBe(false);
+  });
+});

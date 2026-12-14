@@ -178,6 +178,7 @@ export const BASE_ACTIONS: OptionItem[] = [
  * 계절 놀이 (2026-12-14 은정 님 요청). 물건 모양은 게임 속 모습 그대로 적는다.
  * - 눈사람: 게임 속 눈사람(snowboy)은 동그란 눈덩이 2개를 쌓은 모양, 점 눈·빨간 세모 코·점 입 (Animal Crossing Wiki)
  * - 추수감사절: 주민들이 직접 요리하는 장면(프랭클린은 넣지 않음, 은정 님). 게임 속 주인공이 칠면조라 칠면조 요리는 넣지 않는다
+ * - 꽃놀이·추수감사절 요리: 은정 님 요청으로 주민 3명 이상, 소품 다양하게 (앱에서 '여러 주민'으로 3명 고르기)
  * - 물놀이: 주민 옷을 바꾸지 않도록 수영복·잠수복 대신 얕은 물가에서 첨벙
  */
 export const SEASON_ACTIONS: (OptionItem & { season: string })[] = [
@@ -185,7 +186,7 @@ export const SEASON_ACTIONS: (OptionItem & { season: string })[] = [
     id: 'hanami',
     season: '봄',
     ko: '벚꽃 꽃놀이',
-    en: 'having a cherry blossom picnic: sitting together on a picnic blanket with a small basket under blooming pink cherry blossom trees, pink petals gently falling',
+    en: 'having a cherry blossom picnic together under blooming pink cherry blossom trees, pink petals gently falling. Props: a large checkered picnic blanket, a wicker picnic basket, plates of sandwiches and fruit, cups of juice, a small cherry-blossom lantern and a bouquet of tulips. Each character does something different: eating, pouring juice, waving',
   },
   {
     id: 'splash',
@@ -203,7 +204,7 @@ export const SEASON_ACTIONS: (OptionItem & { season: string })[] = [
     id: 'harvest',
     season: '가을',
     ko: '추수감사절 요리',
-    en: 'cooking an autumn harvest feast together outdoors in the village plaza: stirring a big pot of pumpkin soup and carrying plates of bread and fruit to a wooden table, small pumpkins and maple leaves around. No roast turkey anywhere',
+    en: 'cooking an autumn harvest feast together outdoors in the village plaza, each character doing a different task: stirring a big pot of pumpkin soup over a small campfire, carrying a tray of bread and apple pie, arranging fruit baskets. Props: a long wooden table with plates and cups, a basket of apples, a basket of mushrooms, pumpkins of different sizes, wooden crates, autumn leaf garlands and maple leaves on the ground. No roast turkey anywhere',
   },
   {
     id: 'snowman',
