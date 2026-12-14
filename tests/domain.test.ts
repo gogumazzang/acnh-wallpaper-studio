@@ -396,7 +396,9 @@ describe('계절 놀이 (2026-12-14)', () => {
     expect(t).toContain('red triangle nose');
   });
 
-  it('추수감사절에는 칠면조 요리를 넣지 않는다', () => {
+  it('추수감사절은 주민들이 요리하고, 칠면조 요리는 넣지 않는다', () => {
+    expect(withAction('harvest')).toContain('cooking an autumn harvest feast together');
+    expect(withAction('harvest')).not.toContain('Franklin');
     expect(withAction('harvest')).toContain('No roast turkey');
   });
 

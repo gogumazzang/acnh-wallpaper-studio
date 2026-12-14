@@ -177,7 +177,7 @@ export const BASE_ACTIONS: OptionItem[] = [
 /**
  * 계절 놀이 (2026-12-14 은정 님 요청). 물건 모양은 게임 속 모습 그대로 적는다.
  * - 눈사람: 게임 속 눈사람(snowboy)은 동그란 눈덩이 2개를 쌓은 모양, 점 눈·빨간 세모 코·점 입 (Animal Crossing Wiki)
- * - 추수감사절: 게임 속 Turkey Day는 칠면조 프랭클린이 요리하는 날이라 통구이 칠면조는 넣지 않는다
+ * - 추수감사절: 주민들이 직접 요리하는 장면(프랭클린은 넣지 않음, 은정 님). 게임 속 주인공이 칠면조라 칠면조 요리는 넣지 않는다
  * - 물놀이: 주민 옷을 바꾸지 않도록 수영복·잠수복 대신 얕은 물가에서 첨벙
  */
 export const SEASON_ACTIONS: (OptionItem & { season: string })[] = [
@@ -202,8 +202,8 @@ export const SEASON_ACTIONS: (OptionItem & { season: string })[] = [
   {
     id: 'harvest',
     season: '가을',
-    ko: '추수감사절 잔치',
-    en: 'enjoying an autumn harvest feast in the village plaza: a wooden table with pumpkin soup, bread and fruit, small pumpkins and maple leaves around. No roast turkey anywhere',
+    ko: '추수감사절 요리',
+    en: 'cooking an autumn harvest feast together outdoors in the village plaza: stirring a big pot of pumpkin soup and carrying plates of bread and fruit to a wooden table, small pumpkins and maple leaves around. No roast turkey anywhere',
   },
   {
     id: 'snowman',
