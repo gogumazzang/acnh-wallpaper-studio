@@ -3,6 +3,7 @@ import { FEATURE_KEYS } from '../data/samples';
 import type { Villager } from '../data/villagers';
 import {
   ACTIONS,
+  SEASON_ACTIONS,
   COMPOSITIONS,
   EXPRESSIONS,
   LAYOUTS,
@@ -229,14 +230,23 @@ export function buildPrompt(draft: SceneDraft, ctx: PromptContext): PromptBuild 
     );
     notes.push('상장은 글자 없는 빈 종이로 그려져요. AI는 한글을 깨뜨려서, 실제 상장 그림은 만든 뒤에 그 자리에 겹쳐 붙여요.');
   } else if (withChars) {
-    if ((draft.actionId === 'hanami' || draft.actionId === 'harvest') && chosen.length < 3)
-      notes.push('꽃놀이·추수감사절 요리는 여러 주민에서 3명을 고르면 더 북적이고 잘 어울려요.');
+    const castCount = (avatar ? 1 : 0) + chosen.length;
+    const season = SEASON_ACTIONS.find((a) => a.id === draft.actionId);
+    if (season?.groupEn && castCount < 3)
+      notes.push('고른 인원만 나와요. 더 북적이게 하고 싶으면 여러 주민에서 3명을 골라도 돼요(선택). 주민대표와 둘이 나오려면 "함께"를 고르세요.');
     if (draft.actionId) {
       const act =
         draft.actionId === CUSTOM
           ? draft.actionCustom.trim() && `"${draft.actionCustom.trim()}"`
           : ACTIONS.find((a) => a.id === draft.actionId)?.en;
       if (act) compParts.push(`${act.charAt(0).toUpperCase()}${act.slice(1)}, with natural poses.`);
+      if (season?.groupEn && castCount >= 2) compParts.push(`${season.groupEn}.`);
+      if (season?.groupEn)
+        compParts.push(
+          castCount === 1
+            ? 'Only this one character appears; no other animals, villagers or people.'
+            : `Only these ${castCount} characters appear; no other animals, villagers or people.`,
+        );
     }
     compParts.push('Feet on the ground, consistent lighting and shadows on every character, no overlapping faces or hands, no distorted joints.');
     const size = SIZES.find((s) => s.id === draft.size)!;

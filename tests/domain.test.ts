@@ -406,7 +406,7 @@ describe('계절 놀이 (2026-12-14)', () => {
   });
 
   it('추수감사절은 주민들이 요리하고, 칠면조 요리는 넣지 않는다', () => {
-    expect(withAction('harvest').toLowerCase()).toContain('cooking an autumn harvest feast together');
+    expect(withAction('harvest').toLowerCase()).toContain('cooking an autumn harvest feast outdoors');
     expect(withAction('harvest')).not.toContain('Franklin');
     expect(withAction('harvest')).toContain('No roast turkey');
   });
@@ -418,20 +418,32 @@ describe('계절 놀이 (2026-12-14)', () => {
   });
 });
 
-describe('꽃놀이·추수감사절은 3명 이상 권장', () => {
+describe('꽃놀이·추수감사절: 고른 인원만 나온다', () => {
   const ctx = { avatar: EXAMPLE_AVATAR, villagers: VILLAGERS };
-  it('주민이 3명보다 적으면 알려 주고, 3명이면 알리지 않는다', () => {
-    const one = buildPrompt(apply([{ type: 'toggleVillager', id: VILLAGERS[0].id }, { type: 'setAction', id: 'harvest' }]), ctx);
-    expect(one.notes.some((n) => n.includes('3명'))).toBe(true);
-    expect(one.fullText).toContain('Props:');
-    const three = buildPrompt(
+  const villagersOnly = { type: 'setCast', cast: 'villagers' } as DraftAction;
+  it('주민 1명이면 1명만 나오고, 각자 다른 동작 문장은 넣지 않는다', () => {
+    const p = buildPrompt(apply([villagersOnly, { type: 'toggleVillager', id: VILLAGERS[0].id }, { type: 'setAction', id: 'harvest' }]), ctx);
+    expect(p.fullText).toContain('Only this one character appears');
+    expect(p.fullText).not.toContain('Each character');
+    expect(p.fullText).toContain('Props:');
+    expect(p.notes.some((n) => n.includes('선택'))).toBe(true);
+  });
+  it('주민대표와 함께면 2명만 나오고 각자 다른 동작을 한다', () => {
+    const p = buildPrompt(apply([{ type: 'setCast', cast: 'both' } as DraftAction, { type: 'toggleVillager', id: VILLAGERS[0].id }, { type: 'setAction', id: 'hanami' }]), ctx);
+    expect(p.fullText).toContain('Only these 2 characters appear');
+    expect(p.fullText).toContain('Each character does something different');
+  });
+  it('주민 3명이면 안내 없이 3명이 각자 다른 동작을 한다', () => {
+    const p = buildPrompt(
       apply([
+        villagersOnly,
         { type: 'setVillagerMode', mode: 'multiple' } as DraftAction,
         ...[0, 1, 2].map((i) => ({ type: 'toggleVillager', id: VILLAGERS[i].id }) as DraftAction),
         { type: 'setAction', id: 'hanami' },
       ]),
       ctx,
     );
-    expect(three.notes.some((n) => n.includes('3명'))).toBe(false);
+    expect(p.fullText).toContain('Only these 3 characters appear');
+    expect(p.notes.some((n) => n.includes('선택'))).toBe(false);
   });
 });
