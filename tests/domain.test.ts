@@ -384,3 +384,25 @@ describe('수채화 엽서: 계절과 훼손 방지', () => {
     expect(randomSeason(() => 0.99)).toBe('winter');
   });
 });
+
+describe('계절 놀이 (2026-12-14)', () => {
+  const ctx = { avatar: EXAMPLE_AVATAR, villagers: VILLAGERS };
+  const withAction = (id: string) =>
+    buildPrompt(apply([{ type: 'toggleVillager', id: VILLAGERS[0].id }, { type: 'setAction', id }]), ctx).fullText;
+
+  it('눈사람은 게임 속 모양(눈덩이 2개, 빨간 세모 코)으로 적는다', () => {
+    const t = withAction('snowman');
+    expect(t).toContain('two stacked round snowballs');
+    expect(t).toContain('red triangle nose');
+  });
+
+  it('추수감사절에는 칠면조 요리를 넣지 않는다', () => {
+    expect(withAction('harvest')).toContain('No roast turkey');
+  });
+
+  it('봄 꽃놀이·여름 물놀이·단풍놀이 문장이 들어간다', () => {
+    expect(withAction('hanami')).toContain('cherry blossom');
+    expect(withAction('splash')).toContain('keeping their usual outfits');
+    expect(withAction('maple')).toContain('maple leaves');
+  });
+});
