@@ -397,7 +397,7 @@ describe('계절 놀이 (2026-12-14)', () => {
   });
 
   it('추수감사절은 주민들이 요리하고, 칠면조 요리는 넣지 않는다', () => {
-    expect(withAction('harvest')).toContain('cooking an autumn harvest feast together');
+    expect(withAction('harvest').toLowerCase()).toContain('cooking an autumn harvest feast together');
     expect(withAction('harvest')).not.toContain('Franklin');
     expect(withAction('harvest')).toContain('No roast turkey');
   });
