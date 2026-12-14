@@ -229,6 +229,8 @@ export function buildPrompt(draft: SceneDraft, ctx: PromptContext): PromptBuild 
     );
     notes.push('상장은 글자 없는 빈 종이로 그려져요. AI는 한글을 깨뜨려서, 실제 상장 그림은 만든 뒤에 그 자리에 겹쳐 붙여요.');
   } else if (withChars) {
+    if ((draft.actionId === 'hanami' || draft.actionId === 'harvest') && chosen.length < 3)
+      notes.push('꽃놀이·추수감사절 요리는 여러 주민에서 3명을 고르면 더 북적이고 잘 어울려요.');
     if (draft.actionId) {
       const act =
         draft.actionId === CUSTOM

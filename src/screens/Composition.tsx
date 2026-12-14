@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ACTIONS, COMPOSITIONS, EXPRESSIONS, LAYOUTS, POSITIONS, RATIOS, SIZES, castHasCharacters } from '../domain/options';
+import { BASE_ACTIONS, SEASON_ACTIONS, COMPOSITIONS, EXPRESSIONS, LAYOUTS, POSITIONS, RATIOS, SIZES, castHasCharacters } from '../domain/options';
 import { VILLAGERS } from '../data/villagers';
 import { CUSTOM } from '../domain/sceneDraft';
 import { getFrameLayout } from '../domain/layout';
@@ -14,7 +14,7 @@ export function Composition() {
   const navigate = useNavigate();
   const { draft, update } = useDraft();
   const [showAll, setShowAll] = useState(false);
-  const actions = showAll ? ACTIONS : ACTIONS.slice(0, FIRST_ACTIONS);
+  const actions = showAll ? BASE_ACTIONS : BASE_ACTIONS.slice(0, FIRST_ACTIONS);
   const withChars = castHasCharacters(draft.cast);
   const frame = getFrameLayout(draft.ratio, draft.size, draft.position);
   const warning = withChars ? frame.warning : undefined;
@@ -114,8 +114,14 @@ export function Composition() {
               ))}
               <Pill label="직접 입력" selected={draft.actionId === CUSTOM} onClick={() => update({ type: 'setAction', id: CUSTOM })} />
               <button type="button" className="pill pill--butter" onClick={() => setShowAll((s) => !s)} aria-expanded={showAll}>
-                {showAll ? '접기' : `더보기 +${ACTIONS.length - FIRST_ACTIONS}`}
+                {showAll ? '접기' : `더보기 +${BASE_ACTIONS.length - FIRST_ACTIONS}`}
               </button>
+            </div>
+            <span className="caption">계절 놀이</span>
+            <div className="row-wrap" role="group" aria-label="계절 놀이">
+              {SEASON_ACTIONS.map((a) => (
+                <Pill key={a.id} label={`${a.season} · ${a.ko}`} selected={draft.actionId === a.id} onClick={() => update({ type: 'setAction', id: a.id })} />
+              ))}
             </div>
             {draft.actionId === CUSTOM && (
               <label className="field-label caption">

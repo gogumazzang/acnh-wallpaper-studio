@@ -384,3 +384,54 @@ describe('수채화 엽서: 계절과 훼손 방지', () => {
     expect(randomSeason(() => 0.99)).toBe('winter');
   });
 });
+
+describe('계절 놀이 (2026-12-14)', () => {
+  const ctx = { avatar: EXAMPLE_AVATAR, villagers: VILLAGERS };
+  const withAction = (id: string) =>
+    buildPrompt(apply([{ type: 'toggleVillager', id: VILLAGERS[0].id }, { type: 'setAction', id }]), ctx).fullText;
+
+  it('눈사람은 게임 속 모양(눈덩이 2개, 빨간 세모 코)으로 적는다', () => {
+    const t = withAction('snowman');
+    expect(t).toContain('two stacked round snowballs');
+    expect(t).toContain('red triangle nose');
+  });
+
+  it('크리스마스 리스는 게임 속 초록·빨강 리스를 문에 단다', () => {
+    const t = withAction('wreath');
+    expect(t).toContain('stepladder');
+    expect(t).toContain('festive wreath on the front door');
+    expect(t).toContain('never seen from behind');
+    expect(t).toContain('whole villager house is fully visible');
+    expect(t).toContain('gold jingle bells');
+  });
+
+  it('추수감사절은 주민들이 요리하고, 칠면조 요리는 넣지 않는다', () => {
+    expect(withAction('harvest').toLowerCase()).toContain('cooking an autumn harvest feast together');
+    expect(withAction('harvest')).not.toContain('Franklin');
+    expect(withAction('harvest')).toContain('No roast turkey');
+  });
+
+  it('봄 꽃놀이·여름 물놀이·단풍놀이 문장이 들어간다', () => {
+    expect(withAction('hanami')).toContain('cherry blossom');
+    expect(withAction('splash')).toContain('keeping their usual outfits');
+    expect(withAction('maple')).toContain('maple leaves');
+  });
+});
+
+describe('꽃놀이·추수감사절은 3명 이상 권장', () => {
+  const ctx = { avatar: EXAMPLE_AVATAR, villagers: VILLAGERS };
+  it('주민이 3명보다 적으면 알려 주고, 3명이면 알리지 않는다', () => {
+    const one = buildPrompt(apply([{ type: 'toggleVillager', id: VILLAGERS[0].id }, { type: 'setAction', id: 'harvest' }]), ctx);
+    expect(one.notes.some((n) => n.includes('3명'))).toBe(true);
+    expect(one.fullText).toContain('Props:');
+    const three = buildPrompt(
+      apply([
+        { type: 'setVillagerMode', mode: 'multiple' } as DraftAction,
+        ...[0, 1, 2].map((i) => ({ type: 'toggleVillager', id: VILLAGERS[i].id }) as DraftAction),
+        { type: 'setAction', id: 'hanami' },
+      ]),
+      ctx,
+    );
+    expect(three.notes.some((n) => n.includes('3명'))).toBe(false);
+  });
+});

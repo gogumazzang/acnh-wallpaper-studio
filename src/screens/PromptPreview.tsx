@@ -73,6 +73,13 @@ export function PromptPreview() {
           {copy === 'failed' && '복사하지 못했어요. 프롬프트를 길게 눌러 직접 복사해 주세요.'}
         </p>
         {showDialogue && <DialogueMaker dialogue={dialogue} />}
+        <section className="card stack" aria-label="다음 순서">
+          <span className="caption">다음 순서 (선택)</span>
+          <p className="body-sm" style={{ margin: 0 }}>Canva로 그림을 만든 뒤, 수채화 엽서로 바꾸고 싶으면 이어서 해요.</p>
+          <LinkButton to="/painting" variant="back">
+            Canva 그림 → 수채화 엽서 (GPT용)
+          </LinkButton>
+        </section>
       </div>
       <div className="bottom-bar">
         <LinkButton to="/create/composition" variant="back">

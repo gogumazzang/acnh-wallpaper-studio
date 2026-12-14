@@ -129,7 +129,7 @@ export const SCENE_CATEGORIES: SceneCategory[] = [
   },
 ];
 
-export const ACTIONS: OptionItem[] = [
+export const BASE_ACTIONS: OptionItem[] = [
   {
     id: 'hug',
     ko: '포옹',
@@ -173,6 +173,57 @@ export const ACTIONS: OptionItem[] = [
     en: 'sitting at a desk writing in a notebook with a pencil; open notebooks filled with handwriting all over the desk, and calendar pages flying away one by one through the air to show time passing',
   },
 ];
+
+/**
+ * 계절 놀이 (2026-12-14 사용자 요청). 물건 모양은 게임 속 모습 그대로 적는다.
+ * - 눈사람: 게임 속 눈사람(snowboy)은 동그란 눈덩이 2개를 쌓은 모양, 점 눈·빨간 세모 코·점 입 (Animal Crossing Wiki)
+ * - 추수감사절: 주민들이 직접 요리하는 장면(프랭클린은 넣지 않음, 사용자). 게임 속 주인공이 칠면조라 칠면조 요리는 넣지 않는다
+ * - 꽃놀이·추수감사절 요리: 사용자 요청으로 주민 3명 이상, 소품 다양하게 (앱에서 '여러 주민'으로 3명 고르기)
+ * - 물놀이: 주민 옷을 바꾸지 않도록 수영복·잠수복 대신 얕은 물가에서 첨벙
+ */
+export const SEASON_ACTIONS: (OptionItem & { season: string })[] = [
+  {
+    id: 'hanami',
+    season: '봄',
+    ko: '벚꽃 꽃놀이',
+    en: 'having a cherry blossom picnic together under blooming pink cherry blossom trees, pink petals gently falling. Props: a large checkered picnic blanket, a wicker picnic basket, plates of sandwiches and fruit, cups of juice, a small cherry-blossom lantern and a bouquet of tulips. Each character does something different: eating, pouring juice, waving',
+  },
+  {
+    id: 'splash',
+    season: '여름',
+    ko: '바다 물놀이',
+    en: 'playing in the shallow water at the beach on a bright summer day: standing in gentle knee-deep waves and happily splashing water, keeping their usual outfits',
+  },
+  {
+    id: 'maple',
+    season: '가을',
+    ko: '단풍놀이',
+    en: 'enjoying the autumn leaves: strolling under trees full of orange and red maple leaves, a few leaves drifting down and fallen leaves on the ground',
+  },
+  {
+    id: 'harvest',
+    season: '가을',
+    ko: '추수감사절 요리',
+    en: 'cooking an autumn harvest feast together outdoors in the village plaza, each character doing a different task: stirring a big pot of pumpkin soup over a small campfire, carrying a tray of bread and apple pie, arranging fruit baskets. Props: a long wooden table with plates and cups, a basket of apples, a basket of mushrooms, pumpkins of different sizes, wooden crates, autumn leaf garlands and maple leaves on the ground. No roast turkey anywhere',
+  },
+  // 2026-12-14 사용자 요청: 크리스마스 = 집 문에 리스 달기. 게임 속 'festive wreath'(초록·빨강, 문 장식 가능, Nookipedia)
+  {
+    id: 'wreath',
+    season: '겨울',
+    ko: '사다리 타고 리스 달기',
+    // 2026-12-14 사용자: 사다리 타고 리스 달기. 리스는 더 크리스마스 느낌으로(빨간 리본·빨강/금색 공·금색 방울·솔방울·호랑가시·전구). 뒷모습은 참고 그림이 없어 달라지므로 옆(3/4)에서 얼굴이 보이게, 집 전체가 보이게
+    en: "standing on a small wooden A-frame stepladder in front of the villager's house on a snowy day, hanging a Christmas festive wreath on the front door with both arms. Seen from the side at a three-quarter angle with the face turned toward the viewer and smiling, never seen from behind. The whole villager house is fully visible from roof to ground, nothing cropped. The wreath looks very Christmassy: a full, lush round wreath of deep green fir branches, a big glossy red velvet bow with long ribbon tails, shiny red and gold ornament balls, small gold jingle bells, brown pinecones, red holly berries with holly leaves, and tiny warm glowing fairy lights woven through it, large enough to see clearly. Snow on the roof and ground, a few small Christmas lights",
+  },
+  {
+    id: 'snowman',
+    season: '겨울',
+    ko: '눈사람 만들기',
+    en: 'building a snowman together on snowy ground: the snowman is two stacked round snowballs, the bottom one bigger, with small dot eyes, a red triangle nose and a dotted mouth, just like in Animal Crossing',
+  },
+];
+
+/** 행동 전체 (기본 행동 + 계절 놀이) */
+export const ACTIONS: OptionItem[] = [...BASE_ACTIONS, ...SEASON_ACTIONS];
 
 /**
  * 그림 구성 (2026-12-03 사용자 승인).
