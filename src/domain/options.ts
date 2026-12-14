@@ -210,10 +210,9 @@ export const SEASON_ACTIONS: (OptionItem & { season: string })[] = [
   {
     id: 'wreath',
     season: '겨울',
-    ko: '크리스마스 리스',
-    // 뒷모습은 참고 그림이 없어 달라짐(은정 님 확인) → 리스를 단 뒤 앞을 보고 웃는 정면으로
-    // 집이 잘려 나와서(은정 님 확인) 집 전체가 보이게 조금 멀리서
-    en: "seen from a little farther away so the whole villager house is fully visible from roof to ground, nothing cropped. Standing in front of the house on a snowy day, having just hung a Christmas festive wreath on the front door, now facing the viewer and smiling, front view with faces fully visible, never seen from behind. The wreath is the in-game door decoration: a round ring of green fir leaves with a red bow and small red decorations, green and red only. Snow on the ground, a few small Christmas lights",
+    ko: '사다리 타고 리스 달기',
+    // 2026-12-14 은정 님: 사다리 타고 리스 달기. 뒷모습은 참고 그림이 없어 달라지므로 옆(3/4)에서 얼굴이 보이게, 집 전체가 보이게
+    en: "standing on a small wooden A-frame stepladder in front of the villager's house on a snowy day, hanging a Christmas festive wreath on the front door with both arms. Seen from the side at a three-quarter angle with the face turned toward the viewer and smiling, never seen from behind. The whole villager house is fully visible from roof to ground, nothing cropped. The wreath is the in-game door decoration: a round ring of green fir leaves with a red bow and small red decorations, green and red only. Snow on the roof and ground, a few small Christmas lights",
   },
   {
     id: 'snowman',

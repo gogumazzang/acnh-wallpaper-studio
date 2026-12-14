@@ -398,6 +398,7 @@ describe('계절 놀이 (2026-12-14)', () => {
 
   it('크리스마스 리스는 게임 속 초록·빨강 리스를 문에 단다', () => {
     const t = withAction('wreath');
+    expect(t).toContain('stepladder');
     expect(t).toContain('festive wreath on the front door');
     expect(t).toContain('never seen from behind');
     expect(t).toContain('whole villager house is fully visible');
