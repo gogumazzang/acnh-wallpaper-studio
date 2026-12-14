@@ -211,8 +211,8 @@ export const SEASON_ACTIONS: (OptionItem & { season: string })[] = [
     id: 'wreath',
     season: '겨울',
     ko: '사다리 타고 리스 달기',
-    // 2026-12-14 은정 님: 사다리 타고 리스 달기. 뒷모습은 참고 그림이 없어 달라지므로 옆(3/4)에서 얼굴이 보이게, 집 전체가 보이게
-    en: "standing on a small wooden A-frame stepladder in front of the villager's house on a snowy day, hanging a Christmas festive wreath on the front door with both arms. Seen from the side at a three-quarter angle with the face turned toward the viewer and smiling, never seen from behind. The whole villager house is fully visible from roof to ground, nothing cropped. The wreath is the in-game door decoration: a round ring of green fir leaves with a red bow and small red decorations, green and red only. Snow on the roof and ground, a few small Christmas lights",
+    // 2026-12-14 은정 님: 사다리 타고 리스 달기. 리스는 더 크리스마스 느낌으로(빨간 리본·빨강/금색 공·금색 방울·솔방울·호랑가시·전구). 뒷모습은 참고 그림이 없어 달라지므로 옆(3/4)에서 얼굴이 보이게, 집 전체가 보이게
+    en: "standing on a small wooden A-frame stepladder in front of the villager's house on a snowy day, hanging a Christmas festive wreath on the front door with both arms. Seen from the side at a three-quarter angle with the face turned toward the viewer and smiling, never seen from behind. The whole villager house is fully visible from roof to ground, nothing cropped. The wreath looks very Christmassy: a full, lush round wreath of deep green fir branches, a big glossy red velvet bow with long ribbon tails, shiny red and gold ornament balls, small gold jingle bells, brown pinecones, red holly berries with holly leaves, and tiny warm glowing fairy lights woven through it, large enough to see clearly. Snow on the roof and ground, a few small Christmas lights",
   },
   {
     id: 'snowman',

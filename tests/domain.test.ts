@@ -402,7 +402,7 @@ describe('계절 놀이 (2026-12-14)', () => {
     expect(t).toContain('festive wreath on the front door');
     expect(t).toContain('never seen from behind');
     expect(t).toContain('whole villager house is fully visible');
-    expect(t).toContain('green and red only');
+    expect(t).toContain('gold jingle bells');
   });
 
   it('추수감사절은 주민들이 요리하고, 칠면조 요리는 넣지 않는다', () => {
