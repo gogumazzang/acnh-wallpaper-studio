@@ -400,6 +400,7 @@ describe('계절 놀이 (2026-12-14)', () => {
     const t = withAction('wreath');
     expect(t).toContain('festive wreath on the front door');
     expect(t).toContain('never seen from behind');
+    expect(t).toContain('whole villager house is fully visible');
     expect(t).toContain('green and red only');
   });
 
