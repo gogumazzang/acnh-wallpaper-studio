@@ -413,7 +413,7 @@ describe('계절 놀이 (2026-12-14)', () => {
 
   it('봄 꽃놀이·여름 물놀이·단풍놀이 문장이 들어간다', () => {
     expect(withAction('hanami')).toContain('cherry blossom');
-    expect(withAction('splash')).toContain('keeping their usual outfits');
+    expect(withAction('splash')).toContain('keeping the usual outfits');
     expect(withAction('maple')).toContain('maple leaves');
   });
 });
@@ -445,5 +445,14 @@ describe('꽃놀이·추수감사절: 고른 인원만 나온다', () => {
     );
     expect(p.fullText).toContain('Only these 3 characters appear');
     expect(p.notes.some((n) => n.includes('선택'))).toBe(false);
+  });
+});
+
+describe('계절 놀이 전체: 고른 인원만', () => {
+  const ctx = { avatar: EXAMPLE_AVATAR, villagers: VILLAGERS };
+  it.each(['hanami', 'splash', 'maple', 'harvest', 'wreath', 'snowman'])('%s: 주민 1명이면 그 주민만', (id) => {
+    const t = buildPrompt(apply([{ type: 'setCast', cast: 'villagers' } as DraftAction, { type: 'toggleVillager', id: VILLAGERS[0].id }, { type: 'setAction', id }]), ctx).fullText;
+    expect(t).toContain('Only this one character appears');
+    expect(t).not.toMatch(/Each character|together/);
   });
 });

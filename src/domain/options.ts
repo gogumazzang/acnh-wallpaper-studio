@@ -194,7 +194,7 @@ export const SEASON_ACTIONS: (OptionItem & { season: string; groupEn?: string })
     id: 'splash',
     season: '여름',
     ko: '바다 물놀이',
-    en: 'playing in the shallow water at the beach on a bright summer day: standing in gentle knee-deep waves and happily splashing water, keeping their usual outfits',
+    en: 'playing in the shallow water at the beach on a bright summer day: standing in gentle knee-deep waves and happily splashing water, keeping the usual outfits',
   },
   {
     id: 'maple',
@@ -221,7 +221,7 @@ export const SEASON_ACTIONS: (OptionItem & { season: string; groupEn?: string })
     id: 'snowman',
     season: '겨울',
     ko: '눈사람 만들기',
-    en: 'building a snowman together on snowy ground: the snowman is two stacked round snowballs, the bottom one bigger, with small dot eyes, a red triangle nose and a dotted mouth, just like in Animal Crossing',
+    en: 'building a snowman on snowy ground: the snowman is two stacked round snowballs, the bottom one bigger, with small dot eyes, a red triangle nose and a dotted mouth, just like in Animal Crossing',
   },
 ];
 

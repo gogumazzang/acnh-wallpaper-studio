@@ -241,7 +241,7 @@ export function buildPrompt(draft: SceneDraft, ctx: PromptContext): PromptBuild 
           : ACTIONS.find((a) => a.id === draft.actionId)?.en;
       if (act) compParts.push(`${act.charAt(0).toUpperCase()}${act.slice(1)}, with natural poses.`);
       if (season?.groupEn && castCount >= 2) compParts.push(`${season.groupEn}.`);
-      if (season?.groupEn)
+      if (season)
         compParts.push(
           castCount === 1
             ? 'Only this one character appears; no other animals, villagers or people.'
