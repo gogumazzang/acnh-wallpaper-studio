@@ -256,7 +256,7 @@ describe('순서: Canva 먼저, 그다음 GPT', () => {
 });
 
 describe('계절 놀이 고르기', () => {
-  it('구도 화면에 계절 놀이 5개가 보이고 고를 수 있다', async () => {
+  it('구도 화면에 계절 놀이 6개가 보이고 고를 수 있다', async () => {
     const user = userEvent.setup();
     renderAt('/create/villagers');
     await screen.findByRole('list', { name: '주민 목록' });
@@ -264,7 +264,7 @@ describe('계절 놀이 고르기', () => {
     await user.click(screen.getByRole('button', { name: '다음' }));
     await user.click(screen.getByRole('button', { name: '다음' }));
     const group = screen.getByRole('group', { name: '계절 놀이' });
-    expect(within(group).getAllByRole('button')).toHaveLength(5);
+    expect(within(group).getAllByRole('button')).toHaveLength(6);
     await user.click(within(group).getByRole('button', { name: '겨울 · 눈사람 만들기' }));
     expect(within(group).getByRole('button', { name: '✓ 겨울 · 눈사람 만들기' })).toHaveAttribute('aria-pressed', 'true');
   });

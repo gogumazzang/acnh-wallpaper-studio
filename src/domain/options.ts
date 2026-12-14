@@ -206,6 +206,13 @@ export const SEASON_ACTIONS: (OptionItem & { season: string })[] = [
     ko: '추수감사절 요리',
     en: 'cooking an autumn harvest feast together outdoors in the village plaza, each character doing a different task: stirring a big pot of pumpkin soup over a small campfire, carrying a tray of bread and apple pie, arranging fruit baskets. Props: a long wooden table with plates and cups, a basket of apples, a basket of mushrooms, pumpkins of different sizes, wooden crates, autumn leaf garlands and maple leaves on the ground. No roast turkey anywhere',
   },
+  // 2026-12-14 은정 님 요청: 크리스마스 = 집 문에 리스 달기. 게임 속 'festive wreath'(초록·빨강, 문 장식 가능, Nookipedia)
+  {
+    id: 'wreath',
+    season: '겨울',
+    ko: '크리스마스 리스 달기',
+    en: "hanging a Christmas festive wreath on the front door of the villager's house on a snowy day: the wreath is the in-game door decoration, a round ring of green fir leaves with a red bow and small red decorations, green and red only. Snow on the roof and ground, a few small Christmas lights",
+  },
   {
     id: 'snowman',
     season: '겨울',

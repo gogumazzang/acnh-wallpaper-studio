@@ -396,6 +396,12 @@ describe('계절 놀이 (2026-12-14)', () => {
     expect(t).toContain('red triangle nose');
   });
 
+  it('크리스마스 리스는 게임 속 초록·빨강 리스를 문에 단다', () => {
+    const t = withAction('wreath');
+    expect(t).toContain('festive wreath on the front door');
+    expect(t).toContain('green and red only');
+  });
+
   it('추수감사절은 주민들이 요리하고, 칠면조 요리는 넣지 않는다', () => {
     expect(withAction('harvest').toLowerCase()).toContain('cooking an autumn harvest feast together');
     expect(withAction('harvest')).not.toContain('Franklin');
