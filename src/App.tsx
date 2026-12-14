@@ -4,6 +4,7 @@ import { Avatars } from './screens/Avatars';
 import { Composition } from './screens/Composition';
 import { Home } from './screens/Home';
 import { Library } from './screens/Library';
+import { PhotoToPainting } from './screens/PhotoToPainting';
 import { PromptPreview } from './screens/PromptPreview';
 import { Scene } from './screens/Scene';
 import { Villagers } from './screens/Villagers';
@@ -18,6 +19,7 @@ export function AppRoutes() {
       <Route path="/create/scene" element={<Scene />} />
       <Route path="/create/composition" element={<Composition />} />
       <Route path="/create/prompt" element={<PromptPreview />} />
+      <Route path="/painting" element={<PhotoToPainting />} />
       <Route path="/library" element={<Library />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

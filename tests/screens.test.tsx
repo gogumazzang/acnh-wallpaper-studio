@@ -221,3 +221,26 @@ describe('주민대표 사진', () => {
     expect(screen.getByRole('link', { name: '주민대표 다듬기' })).toBeInTheDocument();
   });
 });
+
+describe('사진 → 수채화 엽서 (GPT용)', () => {
+  it('홈에서 들어가 방향·느낌을 바꾸면 프롬프트가 바뀐다', async () => {
+    const user = userEvent.setup();
+    renderAt('/');
+    await user.click(screen.getByRole('link', { name: '사진 → 수채화 엽서 (GPT용)' }));
+    expect(screen.getByRole('heading', { name: '사진 → 수채화 엽서' })).toBeInTheDocument();
+    const box = screen.getByRole('region', { name: 'GPT용 프롬프트' });
+    expect(box).toHaveTextContent('Landscape postcard, 3:2 ratio.');
+
+    await user.click(screen.getByRole('radio', { name: '세로 2:3' }));
+    expect(box).toHaveTextContent('Portrait postcard, 2:3 ratio.');
+    await user.click(screen.getByRole('radio', { name: '일러스트' }));
+    expect(box).toHaveTextContent('hand-drawn illustration');
+    await user.click(screen.getByRole('radio', { name: '가을' }));
+    expect(box).toHaveTextContent('Change the season to autumn');
+    await user.click(screen.getByRole('button', { name: '계절 아무거나' }));
+    expect(box).toHaveTextContent('Change the season to');
+
+    await user.click(screen.getByRole('button', { name: '프롬프트 복사' }));
+    expect(await screen.findByText('✓ 복사했어요')).toBeInTheDocument();
+  });
+});

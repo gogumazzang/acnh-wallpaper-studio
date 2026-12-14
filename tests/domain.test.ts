@@ -341,3 +341,46 @@ describe('2026-12-03 추가: 4컷·대사창·표정·포즈', () => {
     expect(d.layout).toBe('single');
   });
 });
+
+import { buildPaintingPrompt } from '../src/domain/paintingPrompt';
+
+describe('사진 → 수채화 엽서 (GPT용) 프롬프트', () => {
+  it('기본(가로·수채화)은 3:2 가로 엽서이고 기본 조건이 모두 들어간다', () => {
+    const t = buildPaintingPrompt({ orientation: 'landscape', style: 'watercolor' });
+    expect(t).toContain('soft watercolor illustration');
+    expect(t).toContain('Keep the exact same composition, objects, and positions.');
+    expect(t).toContain('Soft bleeding paint edges, light pastel colors, visible paper texture.');
+    expect(t).toContain('No text, no letters, no signature.');
+    expect(t.endsWith('Landscape postcard, 3:2 ratio.')).toBe(true);
+  });
+
+  it('세로·일러스트를 고르면 2:3 세로와 일러스트 문장으로 바뀐다', () => {
+    const t = buildPaintingPrompt({ orientation: 'portrait', style: 'illustration' });
+    expect(t).toContain('hand-drawn illustration');
+    expect(t).not.toContain('watercolor');
+    expect(t.endsWith('Portrait postcard, 2:3 ratio.')).toBe(true);
+    expect(t).not.toContain('3:2');
+  });
+});
+
+describe('수채화 엽서: 계절과 훼손 방지', () => {
+  it('늘 동숲 캐릭터·물건 모양 유지와 포근한 손그림 문장이 들어간다', () => {
+    const t = buildPaintingPrompt({ orientation: 'landscape', style: 'watercolor' });
+    expect(t).toContain('Do not change or distort any Animal Crossing character');
+    expect(t).toContain('cozy and warm, as if an artist painted it by hand');
+    expect(t).not.toContain('Change the season');
+  });
+
+  it('계절을 고르면 그 계절 문장과 "나무·풀·땅·하늘만" 문장이 들어간다', () => {
+    const t = buildPaintingPrompt({ orientation: 'portrait', style: 'watercolor', season: 'winter' });
+    expect(t).toContain('Change the season to winter');
+    expect(t).toContain('change only the trees, grass, ground, and sky');
+    expect(buildPaintingPrompt({ orientation: 'portrait', style: 'watercolor', season: 'keep' })).not.toContain('season');
+  });
+
+  it('계절 아무거나는 네 계절 중 하나만 고른다', async () => {
+    const { randomSeason } = await import('../src/domain/paintingPrompt');
+    expect(randomSeason(() => 0)).toBe('spring');
+    expect(randomSeason(() => 0.99)).toBe('winter');
+  });
+});
