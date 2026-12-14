@@ -19,6 +19,9 @@ export function Home() {
           <LinkButton to="/create/villagers" className="btn--block">
             새 월페이퍼 만들기
           </LinkButton>
+          <LinkButton to="/painting" variant="back" className="btn--block">
+            사진 → 수채화 엽서 (GPT용)
+          </LinkButton>
           {!avatar && (
             <p className="caption" style={{ margin: 0 }}>
               아직 주민대표가 없어요. 사진 1장으로 시작해요.
