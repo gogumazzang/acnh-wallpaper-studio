@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { BASE_ACTIONS, SEASON_ACTIONS, COMPOSITIONS, EXPRESSIONS, LAYOUTS, POSITIONS, RATIOS, SIZES, castHasCharacters } from '../domain/options';
+import { BASE_ACTIONS, SEASON_ACTIONS, CHOCO_BOXES, VALENTINE_ACTIONS, COMPOSITIONS, EXPRESSIONS, LAYOUTS, POSITIONS, RATIOS, SIZES, castHasCharacters } from '../domain/options';
 import { VILLAGERS } from '../data/villagers';
 import { CUSTOM } from '../domain/sceneDraft';
 import { getFrameLayout } from '../domain/layout';
@@ -123,6 +123,16 @@ export function Composition() {
                 <Pill key={a.id} label={`${a.season} · ${a.ko}`} selected={draft.actionId === a.id} onClick={() => update({ type: 'setAction', id: a.id })} />
               ))}
             </div>
+            {draft.actionId && VALENTINE_ACTIONS.includes(draft.actionId) && (
+              <>
+                <span className="caption">초콜릿 상자 · 하나만 선택</span>
+                <div className="row-wrap" role="group" aria-label="초콜릿 상자">
+                  {CHOCO_BOXES.map((b) => (
+                    <Pill key={b.id} label={b.ko} selected={draft.chocoBox === b.id} onClick={() => update({ type: 'setChocoBox', id: b.id })} />
+                  ))}
+                </div>
+              </>
+            )}
             {draft.actionId === CUSTOM && (
               <label className="field-label caption">
                 <span>행동 직접 입력</span>
