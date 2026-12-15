@@ -4,6 +4,8 @@ import type { Villager } from '../data/villagers';
 import {
   ACTIONS,
   SEASON_ACTIONS,
+  VALENTINE_ACTIONS,
+  chocoBoxText,
   COMPOSITIONS,
   EXPRESSIONS,
   LAYOUTS,
@@ -104,6 +106,9 @@ const isAward = (id: string | null) => id !== null && (AWARD_ACTIONS as readonly
  * 실제 상장 그림은 나중에 그 자리에 겹쳐 붙인다. 그래서 정면으로 반듯하게, 크게 들게 한다.
  * 상장을 드는 캐릭터: 고른 첫 주민, 주민이 없으면 주민대표.
  */
+/** 행동 영어 문장. 발렌타인 행동의 {BOX}는 고른 초콜릿 상자로 바꾼다 */
+const actionEn = (draft: SceneDraft) => ACTIONS.find((a) => a.id === draft.actionId)?.en.replace('{BOX}', chocoBoxText(draft.chocoBox));
+
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 function awardText(actionId: string, holder: string, holderIsVillager: boolean, others: string[]): string {
@@ -195,14 +200,14 @@ export function buildPrompt(draft: SceneDraft, ctx: PromptContext): PromptBuild 
       compParts.push(`Panel ${i + 1} (${spots[i]}): ${text ? `"${text}"` : 'a moment that continues the story'}.`);
     });
     if (draft.actionId) {
-      const act = draft.actionId === CUSTOM ? draft.actionCustom.trim() && `"${draft.actionCustom.trim()}"` : ACTIONS.find((a) => a.id === draft.actionId)?.en;
+      const act = draft.actionId === CUSTOM ? draft.actionCustom.trim() && `"${draft.actionCustom.trim()}"` : actionEn(draft);
       if (act) compParts.push(`Throughout the story: ${act}.`);
     }
     compParts.push('The same characters keep identical designs and outfits in every panel. Whole bodies visible, feet on the ground, no distorted joints.');
   } else if (layout === 'dialogue') {
     // 대사창 배경 (2026-12-03 승인): 배경만 생성하고 대사창은 앱이 따로 그려 겹친다
     if (draft.actionId) {
-      const act = draft.actionId === CUSTOM ? draft.actionCustom.trim() && `"${draft.actionCustom.trim()}"` : ACTIONS.find((a) => a.id === draft.actionId)?.en;
+      const act = draft.actionId === CUSTOM ? draft.actionCustom.trim() && `"${draft.actionCustom.trim()}"` : actionEn(draft);
       if (act) compParts.push(`${act.charAt(0).toUpperCase()}${act.slice(1)}, with natural poses.`);
     }
     compParts.push('Characters medium-sized in the lower part of the image, whole bodies visible, no distorted joints.');
@@ -232,13 +237,15 @@ export function buildPrompt(draft: SceneDraft, ctx: PromptContext): PromptBuild 
   } else if (withChars) {
     const castCount = (avatar ? 1 : 0) + chosen.length;
     const season = SEASON_ACTIONS.find((a) => a.id === draft.actionId);
+    if (draft.actionId && VALENTINE_ACTIONS.includes(draft.actionId))
+      notes.push('편지지는 글자 없이 그려져요. AI는 한글을 깨뜨려서, 편지 글은 필요하면 나중에 겹쳐 넣어요.');
     if (season?.groupEn && castCount < 3)
       notes.push('고른 인원만 나와요. 더 북적이게 하고 싶으면 여러 주민에서 3명을 골라도 돼요(선택). 주민대표와 둘이 나오려면 "함께"를 고르세요.');
     if (draft.actionId) {
       const act =
         draft.actionId === CUSTOM
           ? draft.actionCustom.trim() && `"${draft.actionCustom.trim()}"`
-          : ACTIONS.find((a) => a.id === draft.actionId)?.en;
+          : actionEn(draft);
       if (act) compParts.push(`${act.charAt(0).toUpperCase()}${act.slice(1)}, with natural poses.`);
       if (season?.groupEn && castCount >= 2) compParts.push(`${season.groupEn}.`);
       if (season)

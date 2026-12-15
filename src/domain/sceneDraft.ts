@@ -6,6 +6,7 @@ import {
   castHasCharacters,
   castHasVillagers,
   type CastId,
+  type ChocoBoxId,
   type CompositionId,
   type LayoutId,
   type ModeId,
@@ -39,6 +40,8 @@ export type SceneDraft = {
   panels: string[];
   /** 표정 (EXPRESSIONS id) */
   expression: string;
+  /** 발렌타인 초콜릿 상자 색 (CHOCO_BOXES id) */
+  chocoBox: ChocoBoxId;
   /** 대사창: 이름표, 대사 3칸, 말버릇 */
   dialogue: { name: string; lines: string[]; catchphrase: string };
   /** 랜덤으로 채워진 카테고리 (요약 카드에 "랜덤으로 고름" 표시) */
@@ -66,12 +69,14 @@ export function initialDraft(): SceneDraft {
     layout: 'single',
     panels: ['', '', '', ''],
     expression: 'default',
+    chocoBox: 'red',
     dialogue: { name: '', lines: ['', '', ''], catchphrase: '' },
     randomized: [],
   };
 }
 
 export type DraftAction =
+  | { type: 'setChocoBox'; id: ChocoBoxId }
   | { type: 'setMode'; mode: ModeId }
   | { type: 'setCast'; cast: CastId }
   | { type: 'setVillagerMode'; mode: VillagerModeId }
@@ -168,6 +173,8 @@ export function draftReducer(state: SceneDraft, action: DraftAction): SceneDraft
       return { ...state, panels: state.panels.map((t, i) => (i === action.index ? action.text : t)) };
     case 'setExpression':
       return { ...state, expression: action.id };
+    case 'setChocoBox':
+      return { ...state, chocoBox: action.id };
     case 'setDialogueName':
       return { ...state, dialogue: { ...state.dialogue, name: action.text } };
     case 'setDialogueLine':

@@ -456,3 +456,23 @@ describe('계절 놀이 전체: 고른 인원만', () => {
     expect(t).not.toMatch(/Each character|together/);
   });
 });
+
+describe('발렌타인 (2026-12-15)', () => {
+  const ctx = { avatar: EXAMPLE_AVATAR, villagers: VILLAGERS };
+  const build = (id: string, extra: DraftAction[] = []) =>
+    buildPrompt(apply([{ type: 'setCast', cast: 'villagers' } as DraftAction, { type: 'toggleVillager', id: VILLAGERS[0].id }, { type: 'setAction', id }, ...extra]), ctx);
+  it('초콜릿 만들기는 기본으로 밀크초코+빨간 리본 하트 상자를 넣는다', () => {
+    const t = build('valentinemake').fullText;
+    expect(t).toContain('heart-shaped mold');
+    expect(t).toContain('milk-chocolate-brown box with a red ribbon band');
+    expect(t).not.toContain('{BOX}');
+    expect(t).toContain('Only this one character appears');
+  });
+  it('편지 쓰기는 손에 초콜릿이 묻고 편지지는 글자 없이', () => {
+    const p = build('valentineletter', [{ type: 'setChocoBox', id: 'pink' } as DraftAction]);
+    expect(p.fullText).toContain('smudges of melted chocolate');
+    expect(p.fullText).toContain('completely blank');
+    expect(p.fullText).toContain('pastel pink box with a pale sky-blue ribbon');
+    expect(p.notes.some((n) => n.includes('편지지'))).toBe(true);
+  });
+});

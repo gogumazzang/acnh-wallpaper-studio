@@ -223,7 +223,38 @@ export const SEASON_ACTIONS: (OptionItem & { season: string; groupEn?: string })
     ko: '눈사람 만들기',
     en: 'building a snowman on snowy ground: the snowman is two stacked round snowballs, the bottom one bigger, with small dot eyes, a red triangle nose and a dotted mouth, just like in Animal Crossing',
   },
+  // 2026-12-15 사용자 요청: 발렌타인 (게임 속 주민의 발렌타인 편지가 바탕). 초콜릿은 게임 속 하트 상자 4색 중 하나({BOX}).
+  // 편지지는 AI가 한글을 깨뜨리므로 글자 없이 그린다. Canva 패치 예시: 만들기 MAHdz1kLW-s, 편지 MAHdz_4tG0s
+  {
+    id: 'valentinemake',
+    season: '발렌타인',
+    ko: '초콜릿 만들기',
+    en: 'making Valentine\'s chocolates in a cozy home kitchen: standing at a wooden counter, carefully pouring melted chocolate into a heart-shaped mold, a whisk and a bowl of melted chocolate nearby. On the counter sits one finished {BOX}. Small paper hearts and pink tulips as decoration',
+  },
+  {
+    id: 'valentineletter',
+    season: '발렌타인',
+    ko: '초콜릿 묻은 손으로 편지 쓰기',
+    en: 'having just finished making Valentine\'s chocolates, now sitting at a small wooden desk under warm lamp light writing a Valentine letter, with little smudges of melted chocolate on the paws or hands, holding a pencil over a completely blank cream-colored letter paper with a red ribbon across one corner (no writing on it). Next to the letter sits the finished {BOX}, and a small bowl of leftover chocolate. A gentle, happy, slightly shy expression',
+  },
 ];
+
+/**
+ * 발렌타인 초콜릿 상자 (게임 속 하트 모양 초콜릿 상자 4색, 2026-12-15 사용자 제공 사진 기준).
+ * 모양은 그대로: 낮은 하트 상자 + 가운데를 가로지르는 리본 띠 + 위의 리본 매듭
+ */
+export const CHOCO_BOXES = [
+  { id: 'red', ko: '밀크초코 + 빨간 리본', en: 'milk-chocolate-brown box with a red ribbon band and a red bow' },
+  { id: 'gold', ko: '다크초코 + 금색 리본', en: 'dark-chocolate-brown box with a gold ribbon band and a gold bow' },
+  { id: 'blue', ko: '화이트초코 + 파란 리본', en: 'cream-white box with a royal-blue ribbon band and a royal-blue bow' },
+  { id: 'pink', ko: '분홍 + 하늘색 리본', en: 'pastel pink box with a pale sky-blue ribbon band and a pale sky-blue bow' },
+] as const;
+export type ChocoBoxId = (typeof CHOCO_BOXES)[number]['id'];
+export const VALENTINE_ACTIONS = ['valentinemake', 'valentineletter'];
+export function chocoBoxText(id: ChocoBoxId): string {
+  const b = CHOCO_BOXES.find((x) => x.id === id) ?? CHOCO_BOXES[0];
+  return `Animal Crossing heart-shaped chocolate box: a low, rounded heart-shaped ${b.en} on top, the ribbon band wrapped straight across the middle of the heart, exactly that shape and color`;
+}
 
 /** 행동 전체 (기본 행동 + 계절 놀이) */
 export const ACTIONS: OptionItem[] = [...BASE_ACTIONS, ...SEASON_ACTIONS];
