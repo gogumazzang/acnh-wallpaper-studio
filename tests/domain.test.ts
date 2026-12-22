@@ -522,6 +522,14 @@ describe('함께하는 포즈 (2026-12-22)', () => {
     expect(build('pose-quilt', 2).fullText).not.toContain('Everyone else');
   });
 
+  it('상어 인형 포즈는 1명도 되고, 여럿이면 나란히 한다', () => {
+    const one = build('pose-shark', 1, 'villagers').fullText;
+    expect(one).toContain('shark plush');
+    expect(one).toContain('Only this one character appears');
+    expect(one).not.toContain('Everyone does the same');
+    expect(build('pose-shark', 1).fullText).toContain('Everyone does the same');
+  });
+
   it('1명이면 포즈를 빼고 이유를 알려 준다', () => {
     const p = build('pose-tree', 1, 'villagers');
     expect(p.fullText).not.toContain('Christmas tree');

@@ -19,6 +19,8 @@ export function Composition() {
   const actions = showAll ? BASE_ACTIONS : BASE_ACTIONS.slice(0, FIRST_ACTIONS);
   const withChars = castHasCharacters(draft.cast);
   const canPose = castCount(draft, Boolean(useDefaultAvatar())) >= 2;
+  // 1명이면 혼자 할 수 있는 포즈만 보여 준다
+  const poses = canPose ? POSES : POSES.filter((p) => p.solo);
   const frame = getFrameLayout(draft.ratio, draft.size, draft.position);
   const warning = withChars ? frame.warning : undefined;
   const frameWidth = 140;
@@ -126,16 +128,15 @@ export function Composition() {
                 <Pill key={a.id} label={`${a.season} · ${a.ko}`} selected={draft.actionId === a.id} onClick={() => update({ type: 'setAction', id: a.id })} />
               ))}
             </div>
-            <span className="caption">함께하는 포즈 · 2명 이상</span>
-            {canPose ? (
-              <div className="row-wrap" role="group" aria-label="함께하는 포즈">
-                {POSES.map((p) => (
-                  <Pill key={p.id} label={p.ko} selected={draft.actionId === p.id} onClick={() => update({ type: 'setAction', id: p.id })} />
-                ))}
-              </div>
-            ) : (
+            <span className="caption">함께하는 포즈</span>
+            <div className="row-wrap" role="group" aria-label="함께하는 포즈">
+              {poses.map((p) => (
+                <Pill key={p.id} label={p.ko} selected={draft.actionId === p.id} onClick={() => update({ type: 'setAction', id: p.id })} />
+              ))}
+            </div>
+            {!canPose && (
               <p className="caption" style={{ margin: 0 }}>
-                주민대표와 주민을 합쳐 2명 이상 고르면 포즈 {POSES.length}가지를 쓸 수 있어요.
+                주민대표와 주민을 합쳐 2명 이상 고르면 포즈 {POSES.length}가지를 모두 쓸 수 있어요.
               </p>
             )}
             {draft.actionId && VALENTINE_ACTIONS.includes(draft.actionId) && (
