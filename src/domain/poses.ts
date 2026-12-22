@@ -59,10 +59,10 @@ export const POSES: PoseItem[] = [
     en: 'One character leans in from the side and playfully pretends to nibble the other\'s round cheek with a mischievous smile, holding on with both arms. The other sits still with a grumpy little pout, looking sideways. The cheek and both faces keep their normal shape, no stretching',
   },
   {
-    id: 'pose-mochi',
-    ko: '볼 쭈욱 늘어나기',
+    id: 'pose-kiss',
+    ko: '볼에 쪽 뽀뽀',
     pair: true,
-    en: 'Two characters sit side by side. One playfully nibbles the other\'s round cheek, and that one cheek bulges sideways like a piece of thick soft mochi: short, plump, smooth and rounded, the same solid color as the rest of the face, with a clean outline, no streaks and no blur. Only the cheek stretches: the eyes, nose, mouth and head keep their normal shape. The stretched one sits calmly with a slightly grumpy, unimpressed face, the other looks mischievous and holds on with both arms',
+    en: 'Two characters sit side by side. One leans in and gives the other a light little peck on the cheek, one arm around their back. The other smiles shyly with rosy cheeks. One small red heart floats above them. Both heads and cheeks keep their normal round shape, no stretching, and both faces stay visible',
   },
   {
     id: 'pose-lantern',
