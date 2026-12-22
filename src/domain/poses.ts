@@ -114,7 +114,7 @@ export const POSES: PoseItem[] = [
     id: 'pose-mat',
     ko: '돗자리에 나란히 엎드리기',
     pair: true,
-    en: 'Two characters lie on their tummies side by side on one big square mat, heads toward the viewer and close together, chins resting on folded arms. One looks lazily at the viewer with half-open eyes, the other has fallen asleep. Low camera, both faces fully visible',
+    en: 'Two characters lie on their tummies side by side on one big square mat with a simple two-color check, no pictures on it, heads toward the viewer and close together, chins resting on folded arms. One looks lazily at the viewer with half-open eyes, the other has fallen asleep. Low camera, both faces fully visible',
   },
   {
     id: 'pose-futon',
@@ -132,7 +132,7 @@ export const POSES: PoseItem[] = [
     id: 'pose-sleep',
     ko: '인형 안고 낮잠',
     pair: true,
-    en: 'Two characters nap side by side in a big soft bed with frilly pillows, tucked under one blanket with heart patches. Each hugs a small stuffed toy, one a bunny plush and one a teddy bear plush, sleeping peacefully. Seen slightly from above, both faces fully visible',
+    en: 'Two characters nap side by side in a big soft bed with frilly pillows, tucked under one blanket with heart patches that covers them from the chest down, with the legs and feet completely hidden under it. Each hugs a small stuffed toy above the blanket, one a bunny plush and one a teddy bear plush, sleeping peacefully. Seen slightly from above, both faces fully visible',
   },
   {
     id: 'pose-cushion',
