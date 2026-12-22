@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BASE_ACTIONS, SEASON_ACTIONS, CHOCO_BOXES, VALENTINE_ACTIONS, COMPOSITIONS, EXPRESSIONS, LAYOUTS, POSITIONS, RATIOS, SIZES, castHasCharacters } from '../domain/options';
 import { VILLAGERS } from '../data/villagers';
+import { castCount } from '../domain/buildPrompt';
+import { POSES } from '../domain/poses';
 import { CUSTOM } from '../domain/sceneDraft';
 import { getFrameLayout } from '../domain/layout';
-import { useDraft } from '../state/AppState';
+import { useDefaultAvatar, useDraft } from '../state/AppState';
 import { Button, LinkButton, Pill, Segmented, StepBar } from '../ui';
 
 const FIRST_ACTIONS = 5;
@@ -16,6 +18,7 @@ export function Composition() {
   const [showAll, setShowAll] = useState(false);
   const actions = showAll ? BASE_ACTIONS : BASE_ACTIONS.slice(0, FIRST_ACTIONS);
   const withChars = castHasCharacters(draft.cast);
+  const canPose = castCount(draft, Boolean(useDefaultAvatar())) >= 2;
   const frame = getFrameLayout(draft.ratio, draft.size, draft.position);
   const warning = withChars ? frame.warning : undefined;
   const frameWidth = 140;
@@ -123,6 +126,18 @@ export function Composition() {
                 <Pill key={a.id} label={`${a.season} · ${a.ko}`} selected={draft.actionId === a.id} onClick={() => update({ type: 'setAction', id: a.id })} />
               ))}
             </div>
+            <span className="caption">함께하는 포즈 · 2명 이상</span>
+            {canPose ? (
+              <div className="row-wrap" role="group" aria-label="함께하는 포즈">
+                {POSES.map((p) => (
+                  <Pill key={p.id} label={p.ko} selected={draft.actionId === p.id} onClick={() => update({ type: 'setAction', id: p.id })} />
+                ))}
+              </div>
+            ) : (
+              <p className="caption" style={{ margin: 0 }}>
+                주민대표와 주민을 합쳐 2명 이상 고르면 포즈 {POSES.length}가지를 쓸 수 있어요.
+              </p>
+            )}
             {draft.actionId && VALENTINE_ACTIONS.includes(draft.actionId) && (
               <>
                 <span className="caption">초콜릿 상자 · 하나만 선택</span>

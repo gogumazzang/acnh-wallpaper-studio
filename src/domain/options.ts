@@ -1,3 +1,5 @@
+import { POSES } from './poses';
+
 /**
  * 선택 옵션 목록 (MASTER GUIDELINES 9·12절).
  * ko = 화면에 보이는 이름, en = 생성 프롬프트에 들어가는 영어 문구.
@@ -262,8 +264,8 @@ export function chocoBoxText(id: ChocoBoxId): string {
   return `Animal Crossing heart-shaped chocolate box: a low, rounded heart-shaped ${b.en} on top, the ribbon band wrapped straight across the middle of the heart, exactly that shape and color`;
 }
 
-/** 행동 전체 (기본 행동 + 계절 놀이) */
-export const ACTIONS: OptionItem[] = [...BASE_ACTIONS, ...SEASON_ACTIONS];
+/** 행동 전체 (기본 행동 + 계절 놀이 + 함께하는 포즈) */
+export const ACTIONS: OptionItem[] = [...BASE_ACTIONS, ...SEASON_ACTIONS, ...POSES];
 
 /**
  * 그림 구성 (2026-12-03 사용자 승인).

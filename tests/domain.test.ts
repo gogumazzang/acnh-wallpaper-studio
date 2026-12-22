@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EXAMPLE_AVATAR } from '../src/data/samples';
+import { POSES } from '../src/domain/poses';
 import { PERSONALITY_KO, SPECIES_KO, VILLAGERS, findVillager } from '../src/data/villagers';
 import { buildPrompt } from '../src/domain/buildPrompt';
 import { dialogueBoxes } from '../src/domain/dialogueOverlay';
@@ -491,5 +492,39 @@ describe('발렌타인 (2026-12-15)', () => {
     expect(p.fullText).toContain('completely blank');
     expect(p.fullText).toContain('pastel pink box with a pale sky-blue ribbon');
     expect(p.notes.some((n) => n.includes('편지지'))).toBe(true);
+  });
+});
+
+describe('함께하는 포즈 (2026-12-22)', () => {
+  const ctx = { avatar: EXAMPLE_AVATAR, villagers: VILLAGERS };
+  const build = (id: string, villagers: number, cast: 'both' | 'villagers' = 'both') =>
+    buildPrompt(
+      apply([
+        { type: 'setCast', cast },
+        { type: 'setVillagerMode', mode: 'multiple' },
+        ...VILLAGERS.slice(0, villagers).map((v) => ({ type: 'toggleVillager', id: v.id }) as DraftAction),
+        { type: 'setAction', id },
+      ]),
+      ctx,
+    );
+
+  it.each(POSES.map((p) => [p.id, p] as const))('%s: 주민대표와 주민 1명이면 포즈와 인원이 들어간다', (id, pose) => {
+    const t = build(id, 1).fullText;
+    expect(t).toContain(pose.en);
+    expect(t).toContain('Only these 2 characters appear');
+    expect(t).not.toContain('Everyone else');
+    expect(t.includes('Feet on the ground')).toBe(!pose.imaginary);
+    expect(t.includes('Game screenshot')).toBe(!pose.imaginary);
+  });
+
+  it('둘이 하는 포즈에 3명이면 나머지는 옆에서 지켜본다', () => {
+    expect(build('pose-tree', 2).fullText).toContain('Everyone else stays close beside the two');
+    expect(build('pose-quilt', 2).fullText).not.toContain('Everyone else');
+  });
+
+  it('1명이면 포즈를 빼고 이유를 알려 준다', () => {
+    const p = build('pose-tree', 1, 'villagers');
+    expect(p.fullText).not.toContain('Christmas tree');
+    expect(p.notes.some((n) => n.includes('2명 이상'))).toBe(true);
   });
 });

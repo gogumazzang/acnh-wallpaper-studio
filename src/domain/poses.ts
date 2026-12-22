@@ -1,0 +1,107 @@
+import type { OptionItem } from './options';
+
+/**
+ * 함께하는 포즈 (2026-12-22 사용자 요청). 사용자가 보여 준 포즈 그림의 동작만 글로 옮겼다.
+ * 그림 자체는 재배포가 금지된 것이 있어 저장소에도 이미지 도구에도 넣지 않는다.
+ * 원래 그림에 있던 변장(물고기 옷, 마녀 등)은 넣지 않는다: 캐릭터의 옷과 얼굴 모양을 바꾸지 않기 위해서다.
+ * 모두 2명 이상이 하는 동작이고, 글은 인원이 늘어도 어색하지 않게 적는다.
+ */
+export type PoseItem = OptionItem & {
+  /** 거대한 물건을 타거나 떠다니는 장면: 게임 화면 문구와 '발은 땅에' 조건을 쓰지 않는다 */
+  imaginary?: boolean;
+  /** 두 사람 사이의 동작. 3명 이상이면 나머지는 옆에서 지켜보게 한다 */
+  pair?: boolean;
+};
+
+export const POSES: PoseItem[] = [
+  {
+    id: 'pose-tree',
+    ko: '트리 앞에서 손잡기',
+    pair: true,
+    en: 'Two characters stand side by side in front of a big decorated Christmas tree with a star on top, holding hands between them. One carries a large sack of presents over the shoulder and glances sideways with a shy look, the other laughs happily with one foot kicked back. Wrapped presents lie on the snow beside the tree',
+  },
+  {
+    id: 'pose-wreath',
+    ko: '리스 안에서 선물 건네기',
+    pair: true,
+    en: 'A huge round Christmas wreath of green leaves, red berries and ribbons frames the scene, and two characters are inside the ring. One sits on the ground holding up a round gift box with both hands and a bright smile, the other bends forward to look at the gift, a little surprised. Every face stays inside the ring and fully visible',
+  },
+  {
+    id: 'pose-blanket',
+    ko: '담요 덮고 꾸벅꾸벅',
+    pair: true,
+    en: 'In a cozy room with a small Christmas tree, a window and bunting flags on the wall, two characters sit close together on a round rug, sharing one big soft blanket over their legs. One has dozed off with a peaceful smile, leaning on the other, who stays awake and looks at them gently. An opened gift box lies beside them',
+  },
+  {
+    id: 'pose-squeeze',
+    ko: '옆에서 와락 안기',
+    pair: true,
+    en: 'One character throws both arms around the other from the side and squeezes tightly, cheek pressed softly against the other\'s head. The hugged one leans a little under the squeeze with a proud, happy grin. Heads and faces keep their normal round shape',
+  },
+  {
+    id: 'pose-nibble',
+    ko: '볼 앙 물기',
+    pair: true,
+    en: 'One character leans in from the side and playfully pretends to nibble the other\'s round cheek with a mischievous smile, holding on with both arms. The other sits still with a grumpy little pout, looking sideways. The cheek and both faces keep their normal shape, no stretching',
+  },
+  {
+    id: 'pose-lantern',
+    ko: '랜턴 들고 밤 산책',
+    pair: true,
+    en: 'At night under a starry sky with a bright moon, two characters walk close together holding hands, each holding up a small glass lantern with a glowing candle in the outer hand. One looks a little nervous and blushes, the other looks at them calmly to reassure them. Warm lantern light falls on their faces',
+  },
+  {
+    id: 'pose-flower',
+    ko: '꽃 건네기',
+    pair: true,
+    en: 'One character stretches both arms forward to offer a small bouquet of flowers with an eager, brave face. The other leans down toward the flowers with sparkling, delighted eyes, one hand raised in happy surprise. Seen from the side, with a clear space around the bouquet between them',
+  },
+  {
+    id: 'pose-swimring',
+    ko: '튜브 끼고 아이스크림',
+    pair: true,
+    en: 'On a sunny beach, two characters run forward side by side, shoulders touching, each with one leg kicked back. One wears a round swim ring around the waist over the usual outfit and laughs, the other eats an ice pop held in one hand',
+  },
+  {
+    id: 'pose-cheekpoke',
+    ko: '서로 볼 콕',
+    pair: true,
+    en: 'Two characters stand face to face very close, each reaching out one arm to poke the other\'s cheek at the same time, the two arms crossing in the middle. Both look at the viewer with playful faces. Seen from the waist up, both heads fully visible',
+  },
+  {
+    id: 'pose-cake',
+    ko: '거대 과일 케이크',
+    imaginary: true,
+    en: 'The characters are tiny on top of one giant fruit dessert piled with huge strawberries, blueberries, peach slices and cream. One lies on top hugging and nibbling a big piece of fruit with a blissful face, and another clings to the edge with a surprised look because a giant fork is lifting a strawberry away above them',
+  },
+  {
+    id: 'pose-dandelion',
+    ko: '민들레 타고 날기',
+    imaginary: true,
+    en: 'The characters are tiny and ride through the sky on one giant dandelion: they sit on its long green leaf and hold on tight to the stem, while fluffy white dandelion seeds float all around them. One looks down in wonder, and another holds the edge of the leaf with legs swinging in the air',
+  },
+  {
+    id: 'pose-cauldron',
+    ko: '호박 수프 솥 소동',
+    pair: true,
+    en: 'A big round purple cauldron has tipped over on its side and thick orange pumpkin soup spills out with candies and vegetables. One character sits in the opening of the cauldron, covered in soup up to the chest, with a teary, shocked face. The other stands beside it holding a small magic wand, one hand over the mouth in an oops expression',
+  },
+  {
+    id: 'pose-pumpkin',
+    ko: '할로윈 호박 바구니',
+    en: 'A Halloween evening: the characters stand in a row, each in their usual outfit and carrying a small jack-o\'-lantern candy basket. One grins excitedly with a hand on the cheek, and another peeks out from behind a giant carved pumpkin with a deadpan face',
+  },
+  {
+    id: 'pose-quilt',
+    ko: '이불 말고 귤 먹기',
+    en: 'In a cozy room, the characters sit on the floor leaning on each other in a row, each wrapped up in a thick patterned quilt like a round bundle with only the face, head and hands showing. One is peeling a mandarin orange and another has fallen asleep. An open laptop with a plain glowing screen and a few mandarins are on the floor in front of them',
+  },
+  {
+    id: 'pose-drink',
+    ko: '거대 음료 잔에서 놀기',
+    imaginary: true,
+    en: 'The characters are tiny and play around one giant glass of orange fruit punch with big ice cubes, a straw, orange slices and a paper umbrella. One floats in the drink with both arms resting on the rim of the glass, and another sits on the rim holding the paper umbrella. Big orange slices float in the background',
+  },
+];
+
+export const findPose = (id: string | null) => POSES.find((p) => p.id === id);
