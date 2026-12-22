@@ -1,10 +1,21 @@
+import { useNavigate } from 'react-router-dom';
+import { castHasCharacters } from '../domain/options';
+import { PRESETS, type ScenePreset } from '../domain/presets';
 import { LinkButton, TabBar } from '../ui';
 import { LeafMark } from './LeafMark';
-import { useDefaultAvatar } from '../state/AppState';
+import { useDefaultAvatar, useDraft } from '../state/AppState';
 
 /** S0 홈 */
 export function Home() {
   const avatar = useDefaultAvatar();
+  const navigate = useNavigate();
+  const { update } = useDraft();
+
+  /** 풍경은 바로 비율을 고르고, 함께하는 장면은 누가 나올지부터 확인한다 */
+  function start(preset: ScenePreset) {
+    update({ type: 'applyPreset', id: preset.id });
+    navigate(castHasCharacters(preset.cast) ? '/create/villagers' : '/create/composition');
+  }
   return (
     <main className="screen">
       <header className="screen-head">
@@ -28,6 +39,22 @@ export function Home() {
             </p>
           )}
         </div>
+        <section className="stack" aria-labelledby="preset-title">
+          <h2 id="preset-title" className="section-title">
+            완성 장면으로 시작
+          </h2>
+          <p className="caption" style={{ margin: 0 }}>
+            장면을 고르면 폰, 잠금 화면, 태블릿, PC 크기에 맞춰 글을 만들어요.
+          </p>
+          <div className="preset-grid">
+            {PRESETS.map((p) => (
+              <button key={p.id} type="button" className="preset-card" onClick={() => start(p)}>
+                <span className="preset-card__title">{`${p.season} · ${p.ko}`}</span>
+                <span className="caption">{p.hint}</span>
+              </button>
+            ))}
+          </div>
+        </section>
         <section className="stack" aria-labelledby="recent-title">
           <h2 id="recent-title" className="section-title">
             최근 월페이퍼
