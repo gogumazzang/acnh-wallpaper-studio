@@ -3,7 +3,8 @@ import type { OptionItem } from './options';
 /**
  * 함께하는 포즈 (2026-12-22 사용자 요청). 사용자가 보여 준 포즈 그림의 동작만 글로 옮겼다.
  * 그림 자체는 재배포가 금지된 것이 있어 저장소에도 이미지 도구에도 넣지 않는다.
- * 원래 그림에 있던 변장(물고기 옷, 마녀 등)은 넣지 않는다: 캐릭터의 옷과 얼굴 모양을 바꾸지 않기 위해서다.
+ * 원래 그림에 있던 변장(마녀 등)은 넣지 않는다: 캐릭터의 옷과 얼굴 모양을 바꾸지 않기 위해서다.
+ * 붕어빵은 옷이 아니라 머리에 쓰는 모자로만 적는다 (사용자가 따로 요청).
  * solo가 없으면 2명 이상이 하는 동작이고, 글은 인원이 늘어도 어색하지 않게 적는다.
  */
 export type PoseItem = OptionItem & {
@@ -39,6 +40,12 @@ export const POSES: PoseItem[] = [
     ko: '옆에서 와락 안기',
     pair: true,
     en: 'One character throws both arms around the other from the side and squeezes tightly, cheek pressed softly against the other\'s head. The hugged one leans a little under the squeeze with a proud, happy grin. Heads and faces keep their normal round shape',
+  },
+  {
+    id: 'pose-taiyaki',
+    ko: '붕어빵 머리 뜯어먹기',
+    pair: true,
+    en: 'One character wears a big chubby taiyaki hat on the head: a whole golden-brown baked fish-shaped pastry like a round hood, with a round pastry eye, embossed scales, small fins and a fish tail, the face fully visible through its opening and the usual outfit unchanged below, with a proud little smile. The other holds the pastry hat with both arms and playfully nibbles its edge as if it were a real snack, leaving one small bite mark that shows a little red bean filling. Only the pastry is bitten, never the face, and nothing stretches',
   },
   {
     id: 'pose-nibble',
