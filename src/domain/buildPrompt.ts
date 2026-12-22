@@ -248,6 +248,7 @@ export function buildPrompt(draft: SceneDraft, ctx: PromptContext): PromptBuild 
           : actionEn(draft);
       if (act) compParts.push(`${act.charAt(0).toUpperCase()}${act.slice(1)}, with natural poses.`);
       if (season?.groupEn && castCount >= 2) compParts.push(`${season.groupEn}.`);
+      if (season?.posesEn && castCount >= 2) compParts.push(`${castCount === 2 ? season.posesEn.two : season.posesEn.many}.`);
       if (season)
         compParts.push(
           castCount === 1
