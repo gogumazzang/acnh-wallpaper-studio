@@ -1,10 +1,11 @@
-import { createContext, useContext, useMemo, useReducer, type Dispatch, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useReducer, useState, type Dispatch, type ReactNode } from 'react';
 import { emptyFeatures, type Avatar, type FeatureKey } from '../data/samples';
 import { draftReducer, initialDraft, type DraftAction, type SceneDraft } from '../domain/sceneDraft';
+import { loadAvatars, saveAvatars } from './avatarStorage';
 
 /**
- * 앱 상태. 이번 단계(3단계)는 저장소 연결 없이 메모리에만 보관한다.
- * 새로고침하면 처음 상태로 돌아간다.
+ * 앱 상태. 주민대표 특징만 이 브라우저에 저장하고(avatarStorage), 나머지는 메모리에만 보관한다.
+ * 새로고침하면 주민대표 특징을 뺀 나머지는 처음 상태로 돌아간다.
  */
 export type AppState = {
   draft: SceneDraft;
@@ -17,13 +18,16 @@ export type AppAction =
   | { type: 'draft'; action: DraftAction }
   | { type: 'addAvatar'; avatar: Avatar }
   | { type: 'updateFeature'; avatarId: string; key: FeatureKey; value: string }
+  | { type: 'setFeatures'; avatarId: string; features: Record<FeatureKey, string> }
+  | { type: 'removeAvatar'; avatarId: string }
   | { type: 'setAvatarPhoto'; avatarId: string; photoUrl: string }
   | { type: 'setDefaultAvatar'; avatarId: string }
   | { type: 'toggleFavorite'; villagerId: string };
 
 export function initialAppState(): AppState {
   // 예시 주민대표는 넣지 않는다. 사진을 올리거나 특징을 입력할 때 처음 만들어진다.
-  return { draft: initialDraft(), avatars: [], defaultAvatarId: null, favorites: [] };
+  const avatars = loadAvatars();
+  return { draft: initialDraft(), avatars, defaultAvatarId: avatars[0]?.id ?? null, favorites: [] };
 }
 
 /** 사용자가 처음 주민대표를 만들 때 쓰는 빈 주민대표 */
@@ -48,6 +52,16 @@ export function appReducer(state: AppState, action: AppAction): AppState {
           a.id === action.avatarId ? { ...a, features: { ...a.features, [action.key]: action.value } } : a,
         ),
       };
+    case 'setFeatures':
+      return {
+        ...state,
+        avatars: state.avatars.map((a) => (a.id === action.avatarId ? { ...a, features: action.features } : a)),
+      };
+    case 'removeAvatar': {
+      const avatars = state.avatars.filter((a) => a.id !== action.avatarId);
+      const defaultAvatarId = state.defaultAvatarId === action.avatarId ? (avatars[0]?.id ?? null) : state.defaultAvatarId;
+      return { ...state, avatars, defaultAvatarId };
+    }
     case 'setAvatarPhoto':
       return {
         ...state,
@@ -65,11 +79,13 @@ export function appReducer(state: AppState, action: AppAction): AppState {
   }
 }
 
-const Ctx = createContext<{ state: AppState; dispatch: Dispatch<AppAction> } | null>(null);
+const Ctx = createContext<{ state: AppState; dispatch: Dispatch<AppAction>; avatarsSaved: boolean } | null>(null);
 
 export function AppStateProvider({ children, initial }: { children: ReactNode; initial?: AppState }) {
-  const [state, dispatch] = useReducer(appReducer, initial ?? initialAppState());
-  const value = useMemo(() => ({ state, dispatch }), [state]);
+  const [state, dispatch] = useReducer(appReducer, initial, (given) => given ?? initialAppState());
+  const [avatarsSaved, setAvatarsSaved] = useState(true);
+  useEffect(() => setAvatarsSaved(saveAvatars(state.avatars)), [state.avatars]);
+  const value = useMemo(() => ({ state, dispatch, avatarsSaved }), [state, avatarsSaved]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

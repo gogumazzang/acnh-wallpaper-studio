@@ -1,16 +1,14 @@
-import { useEffect, useRef } from 'react';
+import { useState } from 'react';
 import { FEATURE_KEYS } from '../data/samples';
 import { newAvatar, useAppState } from '../state/AppState';
+import { FeatureReader } from './FeatureReader';
 import { Button, Placeholder, StatusBanner, TabBar } from '../ui';
 
 /** S1 주민대표 관리 */
 export function Avatars() {
-  const { state, dispatch } = useAppState();
+  const { state, dispatch, avatarsSaved } = useAppState();
   const avatar = state.avatars.find((a) => a.id === state.defaultAvatarId) ?? state.avatars[0];
-  const urls = useRef<string[]>([]);
-
-  // 화면을 떠날 때 임시 미리보기 주소 정리
-  useEffect(() => () => urls.current.forEach((u) => URL.revokeObjectURL(u)), []);
+  const [confirmReset, setConfirmReset] = useState(false);
 
   const filledCount = avatar ? FEATURE_KEYS.filter((k) => avatar.features[k.id].trim() !== '').length : 0;
 
@@ -18,9 +16,18 @@ export function Avatars() {
     const file = e.target.files?.[0];
     if (!file) return;
     const url = URL.createObjectURL(file);
-    urls.current.push(url);
-    if (avatar) dispatch({ type: 'setAvatarPhoto', avatarId: avatar.id, photoUrl: url });
-    else dispatch({ type: 'addAvatar', avatar: newAvatar(url) });
+    // 다른 화면에 다녀와도 사진이 보이도록, 주소는 사진을 바꾸거나 비울 때만 정리한다
+    if (avatar) {
+      if (avatar.photoUrl) URL.revokeObjectURL(avatar.photoUrl);
+      dispatch({ type: 'setAvatarPhoto', avatarId: avatar.id, photoUrl: url });
+    } else dispatch({ type: 'addAvatar', avatar: newAvatar(url) });
+  }
+
+  function onReset() {
+    if (!avatar) return;
+    if (avatar.photoUrl) URL.revokeObjectURL(avatar.photoUrl);
+    dispatch({ type: 'removeAvatar', avatarId: avatar.id });
+    setConfirmReset(false);
   }
 
   return (
@@ -28,12 +35,12 @@ export function Avatars() {
       <header className="screen-head">
         <h1 className="screen-title">주민대표</h1>
         <p className="body-sm" style={{ margin: 0, color: 'var(--ink-soft)' }}>
-          사진으로 내 캐릭터를 만들고, 승인한 모습을 모든 월페이퍼에 그대로 써요.
+          캐릭터의 특징을 적어 두면 프롬프트에 그대로 들어가요.
         </p>
       </header>
       <div className="screen-body">
         <StatusBanner tone="warn">
-          이미지 API가 아직 연결되지 않았어요. 사진 올리기와 특징 입력은 지금 할 수 있고, 변환은 연결 후 가능해요.
+          사진만 올리면 특징이 저절로 채워지지 않아요. ‘사진에서 특징 읽기’를 쓰거나 칸에 직접 적어 주세요.
         </StatusBanner>
 
         {avatar ? (
@@ -68,7 +75,7 @@ export function Avatars() {
             <h2 className="section-title">대표 다듬기</h2>
             <div className="mini-steps" aria-label="주민대표 만들기 단계">
               <span className={avatar.photoUrl ? 'on' : 'off'}>{avatar.photoUrl ? '✓ ' : '① '}사진</span>
-              <span className={filledCount > 0 ? 'on' : 'off'}>{filledCount > 0 ? '✓ ' : '② '}특징 확인</span>
+              <span className={filledCount > 0 ? 'on' : 'off'}>{filledCount > 0 ? '✓ ' : '② '}특징 적기</span>
               <span className="off">③ 변환·승인</span>
             </div>
 
@@ -86,8 +93,36 @@ export function Avatars() {
               <input className="visually-hidden" type="file" accept="image/*" aria-label="주민대표 사진 올리기" onChange={onPhoto} />
             </label>
             <p className="caption" style={{ margin: 0 }}>
-              사진은 이 기기 화면에서만 보여요. 이번 단계에서는 저장하거나 어디로도 보내지 않아요.
+              {avatarsSaved
+                ? '적은 특징은 이 브라우저에 저장돼서 새로 고침해도 남아요. 사진은 저장하지 않고, 앱이 어디로도 보내지 않아요.'
+                : '이 브라우저에서는 특징을 저장할 수 없어서 새로 고침하면 지워져요. 사진도 저장하지 않아요.'}
             </p>
+
+            {/* 다른 사람의 캐릭터를 만들 때 앞사람 특징이 섞이지 않게 */}
+            <section className="card stack" aria-label="다른 캐릭터로 바꾸기">
+              {confirmReset ? (
+                <>
+                  <p className="body-sm" style={{ margin: 0 }}>
+                    지금 사진과 적은 특징이 모두 지워지고 되돌릴 수 없어요. 비울까요?
+                  </p>
+                  <div className="row-wrap">
+                    <Button variant="back" onClick={() => setConfirmReset(false)}>
+                      그대로 두기
+                    </Button>
+                    <Button onClick={onReset}>모두 비우기</Button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <span className="caption">다른 분의 캐릭터를 만들 때는 먼저 비워 주세요. 앞 캐릭터의 특징이 섞이지 않아요.</span>
+                  <Button variant="back" onClick={() => setConfirmReset(true)}>
+                    비우고 새로 시작하기
+                  </Button>
+                </>
+              )}
+            </section>
+
+            <FeatureReader key={avatar.id} onRead={(features) => dispatch({ type: 'setFeatures', avatarId: avatar.id, features })} />
 
             <section className="card" aria-labelledby="features-title">
               <span id="features-title" className="caption">
@@ -98,7 +133,7 @@ export function Avatars() {
                   <span>{k.ko}</span>
                   <input
                     value={avatar.features[k.id]}
-                    placeholder="미입력"
+                    placeholder="직접 적을 수 있어요"
                     onChange={(e) => dispatch({ type: 'updateFeature', avatarId: avatar.id, key: k.id, value: e.target.value })}
                   />
                 </label>

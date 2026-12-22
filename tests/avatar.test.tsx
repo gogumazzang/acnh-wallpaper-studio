@@ -1,0 +1,120 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { AppRoutes } from '../src/App';
+import { FEATURE_KEYS } from '../src/data/samples';
+import { FEATURE_REQUEST_TEXT, parseFeatures } from '../src/domain/photoFeatures';
+import { AppStateProvider } from '../src/state/AppState';
+import { AVATAR_STORAGE_KEY, loadAvatars } from '../src/state/avatarStorage';
+
+function open() {
+  return render(
+    <AppStateProvider>
+      <MemoryRouter initialEntries={['/avatars']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <AppRoutes />
+      </MemoryRouter>
+    </AppStateProvider>,
+  );
+}
+
+const ANSWER = `얼굴형: 둥근 얼굴
+눈 모양: 큰 눈
+피부색: 안 보임
+헤어: 빨간 단발: 앞머리 있음
+안경: 없음
+액세서리: 노란 모자
+의상: 파란 외투`;
+
+afterEach(() => vi.restoreAllMocks());
+
+describe('사진에서 읽은 답 풀기', () => {
+  it('칸 이름대로 나누고, 안 보임은 비우고, 없음은 그대로 둔다', () => {
+    const r = parseFeatures(ANSWER);
+    expect(r.features.hair).toBe('빨간 단발: 앞머리 있음');
+    expect(r.features.glasses).toBe('없음');
+    expect(r.features.skin).toBe('');
+    expect(r.filled).toBe(6);
+    expect(r.missing).toEqual(['피부색']);
+  });
+
+  it('목록, 굵은 글씨, 표로 온 답도 읽는다', () => {
+    const r = parseFeatures('네, 적어 볼게요.\n- **얼굴형:** 둥근 얼굴\n2. **눈모양**： 큰 눈\n| 헤어 | 빨간 단발 |');
+    expect(r.features).toMatchObject({ faceShape: '둥근 얼굴', eyes: '큰 눈', hair: '빨간 단발' });
+    expect(r.filled).toBe(3);
+  });
+
+  it('부탁글에 모든 칸 이름이 있고, 빈 양식을 그대로 붙이면 아무것도 채우지 않는다', () => {
+    FEATURE_KEYS.forEach((k) => expect(FEATURE_REQUEST_TEXT).toContain(`${k.ko}:`));
+    expect(parseFeatures(FEATURE_REQUEST_TEXT).filled).toBe(0);
+  });
+});
+
+describe('주민대표 특징 저장', () => {
+  it('답을 붙여 넣으면 칸이 채워지고, 고칠 수 있고, 다시 열어도 남는다', async () => {
+    const user = userEvent.setup();
+    const first = open();
+    await user.click(screen.getByRole('button', { name: '사진 없이 특징만 입력하기' }));
+    await user.click(screen.getByLabelText('받은 답 붙여 넣기'));
+    await user.paste(ANSWER);
+    await user.click(screen.getByRole('button', { name: '특징 칸 채우기' }));
+    expect(screen.getByText(/7칸 중 6칸을 채웠어요.*비어 있는 칸: 피부색/)).toBeInTheDocument();
+    await user.type(screen.getByLabelText('의상'), '와 장화');
+    first.unmount();
+
+    open();
+    expect(screen.getByLabelText('의상')).toHaveValue('파란 외투와 장화');
+    expect(screen.getByLabelText('눈 모양')).toHaveValue('큰 눈');
+  });
+
+  it('알아볼 수 없는 답이면 적어 둔 특징을 지우지 않는다', async () => {
+    const user = userEvent.setup();
+    open();
+    await user.click(screen.getByRole('button', { name: '사진 없이 특징만 입력하기' }));
+    await user.type(screen.getByLabelText('헤어'), '단발');
+    await user.type(screen.getByLabelText('받은 답 붙여 넣기'), '사진이 없어요');
+    await user.click(screen.getByRole('button', { name: '특징 칸 채우기' }));
+    expect(screen.getByText(/특징을 찾지 못했어요/)).toBeInTheDocument();
+    expect(screen.getByLabelText('헤어')).toHaveValue('단발');
+  });
+
+  it('한 번 더 확인한 뒤에만 비우고, 저장된 것도 지운다', async () => {
+    const user = userEvent.setup();
+    open();
+    await user.click(screen.getByRole('button', { name: '사진 없이 특징만 입력하기' }));
+    await user.type(screen.getByLabelText('헤어'), '단발');
+    await user.click(screen.getByRole('button', { name: '비우고 새로 시작하기' }));
+    await user.click(screen.getByRole('button', { name: '그대로 두기' }));
+    expect(screen.getByLabelText('헤어')).toHaveValue('단발');
+    await user.click(screen.getByRole('button', { name: '비우고 새로 시작하기' }));
+    await user.click(screen.getByRole('button', { name: '모두 비우기' }));
+    expect(screen.getByText('아직 주민대표가 없어요. 사진 1장으로 시작해요.')).toBeInTheDocument();
+    expect(localStorage.getItem(AVATAR_STORAGE_KEY)).toBeNull();
+  });
+
+  it('사진은 저장하지 않고, 다른 화면에 다녀와도 미리보기 주소를 지우지 않는다', async () => {
+    const user = userEvent.setup();
+    const revoke = vi.fn();
+    Object.assign(URL, { createObjectURL: () => 'blob:photo', revokeObjectURL: revoke });
+    open();
+    await user.upload(screen.getByLabelText('주민대표 사진 올리기'), new File(['x'], 'a.png', { type: 'image/png' }));
+    await user.type(screen.getByLabelText('헤어'), '단발');
+    await user.click(screen.getByRole('link', { name: '보관함' }));
+    await user.click(screen.getByRole('link', { name: '주민대표' }));
+    expect(revoke).not.toHaveBeenCalled();
+    expect(localStorage.getItem(AVATAR_STORAGE_KEY)).not.toContain('blob:');
+  });
+
+  it('저장된 값이 깨졌으면 빈 상태로 시작하고, 저장이 막히면 알려 준다', async () => {
+    localStorage.setItem(AVATAR_STORAGE_KEY, '{깨짐');
+    expect(loadAvatars()).toEqual([]);
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    const user = userEvent.setup();
+    open();
+    await user.click(screen.getByRole('button', { name: '사진 없이 특징만 입력하기' }));
+    await user.type(screen.getByLabelText('헤어'), '단발');
+    expect(screen.getByText(/특징을 저장할 수 없어서/)).toBeInTheDocument();
+  });
+});
