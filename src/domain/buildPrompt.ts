@@ -140,11 +140,15 @@ function awardText(actionId: string, holder: string, holderIsVillager: boolean, 
  * - 잠금 화면: 아래쪽 손전등·카메라 버튼 자리도 단순하게
  * - PC: 고른 아이콘 자리를 하늘·땅·물로만 채운다. '비워 둔다'고만 쓰면 흰 여백이 생긴다
  */
-function frameText(draft: SceneDraft, withChars: boolean): string[] {
+function frameText(draft: SceneDraft, withChars: boolean, people: number): string[] {
   const parts: string[] = [];
   const things = withChars ? 'the characters and main objects' : 'the main objects';
   if (draft.ratio === 'mobile' || draft.ratio === 'lock')
     parts.push(`Keep ${things} inside the middle 75% of the width, because phone screens crop the left and right edges.`);
+  // 75%만 적으면 두 명이 화면 끝에 닿았다 (2026-12-22 은행잎 산책 시험).
+  // 1명일 때는 넣지 않는다: 'group'이라는 말 때문에 AI가 없는 캐릭터를 지어낸다
+  if (people >= 2 && (draft.ratio === 'mobile' || draft.ratio === 'lock'))
+    parts.push(`The whole group together is only about ${people === 2 ? 60 : 70}% as wide as the image, with clear background on both sides.`);
   if (draft.ratio === 'lock') parts.push('Keep the bottom 12% simple, only ground or water, for the lock screen buttons.');
   if (draft.ratio === 'pc' && draft.iconSide !== 'none') {
     const calm = 'calm and simple for desktop icons, filled only with open sky, ground, water or soft distant scenery, with no objects';
@@ -322,7 +326,7 @@ export function buildPrompt(input: SceneDraft, ctx: PromptContext): PromptBuild 
         ? `Keep the top ${Math.round(ratio.clockZone * 100)}% of the image free of characters for the clock.`
         : `Keep the top ${Math.round(ratio.clockZone * 100)}% of the image calm and simple, such as open sky, for the clock.`,
     );
-  if (layout === 'single' && !(withChars && draft.actionId === 'selfie')) outParts.push(...frameText(draft, withChars));
+  if (layout === 'single' && !(withChars && draft.actionId === 'selfie')) outParts.push(...frameText(draft, withChars, (avatar ? 1 : 0) + chosen.length));
   if (withChars) {
     outParts.push('Characters must not be cut off by the frame.');
     outParts.push('Avoid: distorted hands or joints, merged characters, changed character designs, objects turned into other objects, added details, text or watermarks.');

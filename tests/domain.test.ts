@@ -551,6 +551,7 @@ describe('완성 장면', () => {
         expect(text).toContain('no white margins');
         expect(text.includes('for the clock')).toBe(r.clockZone > 0);
         expect(text.includes('phone screens crop')).toBe(r.id === 'mobile' || r.id === 'lock');
+        expect(text.includes('The whole group')).toBe(p.cast !== 'scenery' && (r.id === 'mobile' || r.id === 'lock'));
         expect(text.includes('lock screen buttons')).toBe(r.id === 'lock');
         expect(text.includes('for desktop icons')).toBe(r.id === 'pc');
       }
