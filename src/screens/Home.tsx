@@ -33,6 +33,9 @@ export function Home() {
           <LinkButton to="/painting" variant="back" className="btn--block">
             Canva 그림 → 수채화 엽서 (GPT용)
           </LinkButton>
+          <LinkButton to="/webtoon" variant="back" className="btn--block">
+            글자 없는 웹툰 (생일 · 크리스마스)
+          </LinkButton>
           {!avatar && (
             <p className="caption" style={{ margin: 0 }}>
               아직 주민대표가 없어요. 사진 1장으로 시작해요.

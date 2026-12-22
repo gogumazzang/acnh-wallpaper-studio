@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, useState, type Dispatch, type ReactNode } from 'react';
 import { emptyFeatures, type Avatar, type FeatureKey } from '../data/samples';
 import { draftReducer, initialDraft, type DraftAction, type SceneDraft } from '../domain/sceneDraft';
-import { loadAvatars, saveAvatars } from './avatarStorage';
+import { loadAvatars, loadDefaultAvatarId, saveAvatars } from './avatarStorage';
 
 /**
  * 앱 상태. 주민대표 특징만 이 브라우저에 저장하고(avatarStorage), 나머지는 메모리에만 보관한다.
@@ -17,6 +17,7 @@ export type AppState = {
 export type AppAction =
   | { type: 'draft'; action: DraftAction }
   | { type: 'addAvatar'; avatar: Avatar }
+  | { type: 'renameAvatar'; avatarId: string; name: string }
   | { type: 'updateFeature'; avatarId: string; key: FeatureKey; value: string }
   | { type: 'setFeatures'; avatarId: string; features: Record<FeatureKey, string> }
   | { type: 'removeAvatar'; avatarId: string }
@@ -27,12 +28,12 @@ export type AppAction =
 export function initialAppState(): AppState {
   // 예시 주민대표는 넣지 않는다. 사진을 올리거나 특징을 입력할 때 처음 만들어진다.
   const avatars = loadAvatars();
-  return { draft: initialDraft(), avatars, defaultAvatarId: avatars[0]?.id ?? null, favorites: [] };
+  return { draft: initialDraft(), avatars, defaultAvatarId: loadDefaultAvatarId(avatars), favorites: [] };
 }
 
-/** 사용자가 처음 주민대표를 만들 때 쓰는 빈 주민대표 */
-export function newAvatar(photoUrl?: string): Avatar {
-  return { id: `avatar-${Date.now()}`, name: '나의 대표', status: 'draft', photoUrl, features: emptyFeatures(), isExample: false };
+/** 새로 만들 때 쓰는 빈 주민대표 */
+export function newAvatar(photoUrl?: string, name = '나의 대표'): Avatar {
+  return { id: `avatar-${Date.now()}`, name, status: 'draft', photoUrl, features: emptyFeatures(), isExample: false };
 }
 
 export function appReducer(state: AppState, action: AppAction): AppState {
@@ -43,8 +44,11 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       return {
         ...state,
         avatars: [...state.avatars, action.avatar],
-        defaultAvatarId: state.defaultAvatarId ?? action.avatar.id,
+        // 방금 만든 주민대표를 바로 다듬을 수 있게 고른다
+        defaultAvatarId: action.avatar.id,
       };
+    case 'renameAvatar':
+      return { ...state, avatars: state.avatars.map((a) => (a.id === action.avatarId ? { ...a, name: action.name } : a)) };
     case 'updateFeature':
       return {
         ...state,
@@ -84,7 +88,7 @@ const Ctx = createContext<{ state: AppState; dispatch: Dispatch<AppAction>; avat
 export function AppStateProvider({ children, initial }: { children: ReactNode; initial?: AppState }) {
   const [state, dispatch] = useReducer(appReducer, initial, (given) => given ?? initialAppState());
   const [avatarsSaved, setAvatarsSaved] = useState(true);
-  useEffect(() => setAvatarsSaved(saveAvatars(state.avatars)), [state.avatars]);
+  useEffect(() => setAvatarsSaved(saveAvatars(state.avatars, state.defaultAvatarId)), [state.avatars, state.defaultAvatarId]);
   const value = useMemo(() => ({ state, dispatch, avatarsSaved }), [state, avatarsSaved]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

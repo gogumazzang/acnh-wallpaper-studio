@@ -8,6 +8,7 @@ import { PhotoToPainting } from './screens/PhotoToPainting';
 import { PromptPreview } from './screens/PromptPreview';
 import { Scene } from './screens/Scene';
 import { Villagers } from './screens/Villagers';
+import { WebtoonMaker } from './screens/WebtoonMaker';
 
 export function AppRoutes() {
   return (
@@ -20,6 +21,7 @@ export function AppRoutes() {
       <Route path="/create/composition" element={<Composition />} />
       <Route path="/create/prompt" element={<PromptPreview />} />
       <Route path="/painting" element={<PhotoToPainting />} />
+      <Route path="/webtoon" element={<WebtoonMaker />} />
       <Route path="/library" element={<Library />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
