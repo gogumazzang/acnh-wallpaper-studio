@@ -12,6 +12,7 @@ import {
 } from '../data/villagers';
 import { CASTS, MAX_VILLAGERS, VILLAGER_MODES, castHasAvatar, castHasVillagers } from '../domain/options';
 import { villagerLimit } from '../domain/sceneDraft';
+import { avatarLabel } from './AvatarPicker';
 import { useAppState, useDefaultAvatar, useDraft } from '../state/AppState';
 import { Button, Placeholder, Segmented, StatusBanner, StepBar } from '../ui';
 import { VillagerImage } from './VillagerImage';
@@ -272,7 +273,7 @@ export function Villagers({ loader = defaultLoader }: { loader?: () => Promise<V
         <span className="grow body-sm">
           {draft.cast === 'scenery'
             ? '풍경만'
-            : [withAvatar && avatar ? '나의 대표' : null, ...(withVillagers ? selectedNames : [])].filter(Boolean).join(' + ') ||
+            : [withAvatar && avatar ? avatarLabel(avatar.name) : null, ...(withVillagers ? selectedNames : [])].filter(Boolean).join(' + ') ||
               '주민을 골라 주세요'}
         </span>
         <Button

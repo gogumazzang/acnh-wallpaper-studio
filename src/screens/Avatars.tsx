@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { FEATURE_KEYS } from '../data/samples';
 import { newAvatar, useAppState } from '../state/AppState';
+import { avatarLabel, AvatarPicker } from './AvatarPicker';
 import { AvatarPromptCard } from './AvatarPromptCard';
 import { FeatureReader } from './FeatureReader';
 import { Button, Placeholder, StatusBanner, TabBar } from '../ui';
@@ -9,7 +10,9 @@ import { Button, Placeholder, StatusBanner, TabBar } from '../ui';
 export function Avatars() {
   const { state, dispatch, avatarsSaved } = useAppState();
   const avatar = state.avatars.find((a) => a.id === state.defaultAvatarId) ?? state.avatars[0];
-  const [confirmReset, setConfirmReset] = useState(false);
+  // 확인하는 중에 다른 주민대표로 바꾸면 확인이 풀리도록, 누구를 비우려 했는지 기억한다
+  const [resetId, setResetId] = useState<string | null>(null);
+  const confirmReset = avatar !== undefined && resetId === avatar.id;
 
   const filledCount = avatar ? FEATURE_KEYS.filter((k) => avatar.features[k.id].trim() !== '').length : 0;
 
@@ -24,11 +27,16 @@ export function Avatars() {
     } else dispatch({ type: 'addAvatar', avatar: newAvatar(url) });
   }
 
+  function onAdd() {
+    setResetId(null);
+    dispatch({ type: 'addAvatar', avatar: newAvatar(undefined, `나의 대표 ${state.avatars.length + 1}`) });
+  }
+
   function onReset() {
     if (!avatar) return;
     if (avatar.photoUrl) URL.revokeObjectURL(avatar.photoUrl);
     dispatch({ type: 'removeAvatar', avatarId: avatar.id });
-    setConfirmReset(false);
+    setResetId(null);
   }
 
   return (
@@ -48,7 +56,7 @@ export function Avatars() {
           <section className="card avatar-card" aria-label="기본 주민대표">
             <Placeholder kind="not-generated" shape="round" text="변환 전" />
             <div className="avatar-card__info">
-              <span className="avatar-card__name">{avatar.name}</span>
+              <span className="avatar-card__name">{avatarLabel(avatar.name)}</span>
               <span className="caption">
                 사진 {avatar.photoUrl ? '1장' : '없음'} · 특징 {FEATURE_KEYS.length}개 중 {filledCount}개 입력
               </span>
@@ -73,6 +81,27 @@ export function Avatars() {
 
         {avatar && (
           <>
+            <section className="card stack" aria-label="저장한 주민대표">
+              <span className="caption">저장한 주민대표 {state.avatars.length}명 · 고른 한 명이 프롬프트에 들어가요</span>
+              <AvatarPicker />
+              <label className="feature-row">
+                <span>이름</span>
+                <input
+                  value={avatar.name}
+                  placeholder="알아보기 쉬운 이름"
+                  onChange={(e) => dispatch({ type: 'renameAvatar', avatarId: avatar.id, name: e.target.value })}
+                />
+              </label>
+              <Button
+                variant="back"
+                disabled={filledCount === 0}
+                disabledReason="지금 주민대표의 특징을 한 칸 이상 적으면 추가할 수 있어요"
+                onClick={onAdd}
+              >
+                주민대표 한 명 더 추가하기
+              </Button>
+            </section>
+
             <h2 className="section-title">대표 다듬기</h2>
             <div className="mini-steps" aria-label="주민대표 만들기 단계">
               <span className={avatar.photoUrl ? 'on' : 'off'}>{avatar.photoUrl ? '✓ ' : '① '}사진</span>
@@ -99,15 +128,14 @@ export function Avatars() {
                 : '이 브라우저에서는 특징을 저장할 수 없어서 새로 고침하면 지워져요. 사진도 저장하지 않아요.'}
             </p>
 
-            {/* 다른 사람의 캐릭터를 만들 때 앞사람 특징이 섞이지 않게 */}
-            <section className="card stack" aria-label="다른 캐릭터로 바꾸기">
+            <section className="card stack" aria-label="지금 주민대표 비우기">
               {confirmReset ? (
                 <>
                   <p className="body-sm" style={{ margin: 0 }}>
                     지금 사진과 적은 특징이 모두 지워지고 되돌릴 수 없어요. 비울까요?
                   </p>
                   <div className="row-wrap">
-                    <Button variant="back" onClick={() => setConfirmReset(false)}>
+                    <Button variant="back" onClick={() => setResetId(null)}>
                       그대로 두기
                     </Button>
                     <Button onClick={onReset}>모두 비우기</Button>
@@ -115,9 +143,9 @@ export function Avatars() {
                 </>
               ) : (
                 <>
-                  <span className="caption">다른 분의 캐릭터를 만들 때는 먼저 비워 주세요. 앞 캐릭터의 특징이 섞이지 않아요.</span>
-                  <Button variant="back" onClick={() => setConfirmReset(true)}>
-                    비우고 새로 시작하기
+                  <span className="caption">다른 캐릭터는 위에서 한 명 더 추가해 주세요. 여기서는 지금 고른 주민대표만 비워요.</span>
+                  <Button variant="back" onClick={() => setResetId(avatar.id)}>
+                    {state.avatars.length > 1 ? '이 주민대표 지우기' : '비우고 새로 시작하기'}
                   </Button>
                 </>
               )}

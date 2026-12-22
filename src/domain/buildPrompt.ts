@@ -345,7 +345,7 @@ export function koreanSummary(draft: SceneDraft, ctx: PromptContext): string {
   const parts: string[] = [];
   const chosen = castHasVillagers(draft.cast) ? pickVillagers(draft, ctx).map((v) => v.nameKo) : [];
   const who: string[] = [];
-  if (castHasAvatar(draft.cast) && ctx.avatar) who.push('나의 대표');
+  if (castHasAvatar(draft.cast) && ctx.avatar) who.push(ctx.avatar.name.trim() || '나의 대표');
   who.push(...chosen);
   parts.push(castHasCharacters(draft.cast) ? who.join(' + ') || CASTS.find((c) => c.id === draft.cast)!.label : '풍경만');
   const preset = findPreset(draft.presetId);

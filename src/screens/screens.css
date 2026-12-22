@@ -164,3 +164,10 @@ textarea.text-input {
 @media (max-width: 319px) {
   .bottom-bar { flex-wrap: wrap; }
 }
+
+/* 웹툰 */
+.preset-card[aria-pressed="true"] { background: var(--sky-soft); }
+.webtoon-select {
+  min-height: var(--touch-min); min-width: 0; border: 2px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--cream); padding: 0 10px; font-size: 16px; color: var(--leaf-deep);
+}

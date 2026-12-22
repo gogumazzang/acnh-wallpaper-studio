@@ -119,6 +119,34 @@ describe('주민대표 특징 저장', () => {
   });
 });
 
+describe('주민대표 여러 명', () => {
+  it('이름을 붙여 두 명을 저장하고, 다시 열어도 고른 사람이 남고, 한 명만 지울 수 있다', async () => {
+    const user = userEvent.setup();
+    const first = open();
+    await user.click(screen.getByRole('button', { name: '사진 없이 특징만 입력하기' }));
+    expect(screen.getByRole('button', { name: '주민대표 한 명 더 추가하기' })).toBeDisabled();
+    await user.clear(screen.getByLabelText('이름'));
+    await user.type(screen.getByLabelText('이름'), '하나');
+    await user.type(screen.getByLabelText('헤어'), '단발');
+    await user.click(screen.getByRole('button', { name: '주민대표 한 명 더 추가하기' }));
+    expect(screen.getByLabelText('헤어')).toHaveValue('');
+    await user.clear(screen.getByLabelText('이름'));
+    await user.type(screen.getByLabelText('이름'), '둘');
+    await user.type(screen.getByLabelText('헤어'), '땋은 머리');
+    first.unmount();
+
+    open();
+    expect(screen.getByRole('button', { name: '✓ 둘' })).toBeInTheDocument();
+    expect(screen.getByLabelText('헤어')).toHaveValue('땋은 머리');
+    await user.click(screen.getByRole('button', { name: '하나' }));
+    expect(screen.getByLabelText('헤어')).toHaveValue('단발');
+    await user.click(screen.getByRole('button', { name: '이 주민대표 지우기' }));
+    await user.click(screen.getByRole('button', { name: '모두 비우기' }));
+    expect(screen.getByLabelText('헤어')).toHaveValue('땋은 머리');
+    expect(loadAvatars().map((a) => a.name)).toEqual(['둘']);
+  });
+});
+
 describe('변환 프롬프트', () => {
   it('채운 특징이 들어간 프롬프트를 복사하고, 고치면 복사 안내가 사라진다', async () => {
     const user = userEvent.setup();
