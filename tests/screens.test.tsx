@@ -201,7 +201,7 @@ describe('주민대표 없이 만들기', () => {
     expect(screen.queryByText(/예시/)).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '사진 없이 특징만 입력하기' }));
     expect(screen.getByText('나의 대표')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '변환하기 (연결 필요)' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: '변환 프롬프트 복사' })).toBeDisabled();
   });
 });
 

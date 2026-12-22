@@ -118,3 +118,32 @@ describe('주민대표 특징 저장', () => {
     expect(screen.getByText(/특징을 저장할 수 없어서/)).toBeInTheDocument();
   });
 });
+
+describe('변환 프롬프트', () => {
+  it('채운 특징이 들어간 프롬프트를 복사하고, 고치면 복사 안내가 사라진다', async () => {
+    const user = userEvent.setup();
+    open();
+    await user.click(screen.getByRole('button', { name: '사진 없이 특징만 입력하기' }));
+    expect(screen.getByRole('button', { name: '변환 프롬프트 복사' })).toBeDisabled();
+    await user.type(screen.getByLabelText('헤어'), '빨간 단발');
+    await user.click(screen.getByRole('button', { name: '변환 프롬프트 복사' }));
+    expect(await screen.findByText(/복사했어요. 사진도 함께/)).toBeInTheDocument();
+    const copied = await navigator.clipboard.readText();
+    expect(copied).toContain('- hair: 빨간 단발');
+    expect(copied).not.toContain('- outfit');
+    await user.type(screen.getByLabelText('의상'), '외투');
+    expect(screen.queryByText(/복사했어요. 사진도 함께/)).not.toBeInTheDocument();
+  });
+
+  it('이 캐릭터로 배경화면 만들기를 누르면 주민을 안 골라도 끝까지 가고 특징이 들어간다', async () => {
+    const user = userEvent.setup();
+    open();
+    await user.click(screen.getByRole('button', { name: '사진 없이 특징만 입력하기' }));
+    await user.type(screen.getByLabelText('헤어'), '빨간 단발');
+    await user.click(screen.getByRole('button', { name: '이 캐릭터로 배경화면 만들기' }));
+    await user.click(screen.getByRole('button', { name: '다음' }));
+    await user.click(screen.getByRole('button', { name: '다음' }));
+    await user.click(screen.getByRole('button', { name: '미리보기' }));
+    expect(screen.getByText(/hair: "빨간 단발"/)).toBeInTheDocument();
+  });
+});
