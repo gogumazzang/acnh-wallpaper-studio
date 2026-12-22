@@ -396,6 +396,23 @@ describe('계절 놀이 (2026-12-14)', () => {
     expect(t).toContain('red triangle nose');
   });
 
+  it('눈사람은 2명일 때와 3명 이상일 때 같이 만드는 자세가 다르고, 1명이면 넣지 않는다', () => {
+    const build = (n: number) =>
+      buildPrompt(
+        apply([
+          { type: 'setCast', cast: 'villagers' },
+          { type: 'setVillagerMode', mode: 'multiple' },
+          ...VILLAGERS.slice(0, n).map((v) => ({ type: 'toggleVillager', id: v.id }) as DraftAction),
+          { type: 'setAction', id: 'snowman' },
+        ]),
+        { villagers: VILLAGERS },
+      ).fullText;
+    expect(build(1)).not.toMatch(/build it together/);
+    expect(build(2)).toContain('Both characters build it together');
+    expect(build(3)).toContain('gathered close around the snowman in a half circle');
+    expect(build(3)).not.toContain('Both characters');
+  });
+
   it('크리스마스 리스는 게임 속 초록·빨강 리스를 문에 단다', () => {
     const t = withAction('wreath');
     expect(t).toContain('stepladder');

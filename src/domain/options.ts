@@ -182,7 +182,8 @@ export const BASE_ACTIONS: OptionItem[] = [
  * - 물놀이: 주민 옷을 바꾸지 않도록 수영복·잠수복 대신 얕은 물가에서 첨벙
  */
 /** groupEn = 2명 이상일 때만 붙이는 문장. 1명일 때 넣으면 AI가 없는 주민을 지어냄 (2026-12-14 확인) */
-export const SEASON_ACTIONS: (OptionItem & { season: string; groupEn?: string })[] = [
+/** posesEn = 인원에 따라 달라지는 '같이 하는 자세' (2명 / 3명 이상). 1명이면 넣지 않는다 */
+export const SEASON_ACTIONS: (OptionItem & { season: string; groupEn?: string; posesEn?: { two: string; many: string } })[] = [
   {
     id: 'hanami',
     season: '봄',
@@ -222,6 +223,11 @@ export const SEASON_ACTIONS: (OptionItem & { season: string; groupEn?: string })
     season: '겨울',
     ko: '눈사람 만들기',
     en: 'building a snowman on snowy ground: the snowman is two stacked round snowballs, the bottom one bigger, with small dot eyes, a red triangle nose and a dotted mouth, just like in Animal Crossing',
+    // 2026-12-22 사용자가 보여 준 눈사람 만들기 사진의 자세를 글로 옮김
+    posesEn: {
+      two: 'Both characters build it together, close side by side: one leans in from the left and one from the right, slightly behind the snowman, each reaching out to press and pat the snow smooth with at least one hand, looking down at the snowman with happy smiles. The snowman is only chest-high, so both faces, arms and bodies stay clearly visible',
+      many: 'All the characters build it together, gathered close around the snowman in a half circle that is open toward the viewer: one kneels beside it patting the bottom snowball, one stands on the other side holding the head snowball in place, and everyone else leans in from behind smoothing the snow. Every character touches the snowman with at least one hand, smiling at it or at each other. The snowman is only chest-high, so every face stays clearly visible',
+    },
   },
   // 2026-12-15 사용자 요청: 발렌타인 (게임 속 주민의 발렌타인 편지가 바탕). 초콜릿은 게임 속 하트 상자 4색 중 하나({BOX}).
   // 편지지는 AI가 한글을 깨뜨리므로 글자 없이 그린다. Canva 패치 예시: 만들기 MAHdz1kLW-s, 편지 MAHdz_4tG0s
