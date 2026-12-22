@@ -3,8 +3,7 @@ import type { OptionItem } from './options';
 /**
  * 함께하는 포즈 (2026-12-22 사용자 요청). 사용자가 보여 준 포즈 그림의 동작만 글로 옮겼다.
  * 그림 자체는 재배포가 금지된 것이 있어 저장소에도 이미지 도구에도 넣지 않는다.
- * 원래 그림에 있던 변장(마녀 등)은 넣지 않는다: 캐릭터의 옷과 얼굴 모양을 바꾸지 않기 위해서다.
- * 붕어빵은 옷이 아니라 머리에 쓰는 모자로만 적는다 (사용자가 따로 요청).
+ * 변장(붕어빵, 마녀, 늑대, 산타 등)은 머리에 쓰는 것만 더한다: 캐릭터의 옷과 얼굴을 그대로 두기 위해서다.
  * solo가 없으면 2명 이상이 하는 동작이고, 글은 인원이 늘어도 어색하지 않게 적는다.
  */
 export type PoseItem = OptionItem & {
@@ -30,6 +29,12 @@ export const POSES: PoseItem[] = [
     en: 'A huge round Christmas wreath of green leaves, red berries and ribbons frames the scene, and two characters are inside the ring. One sits on the ground holding up a round gift box with both hands and a bright smile, the other bends forward to look at the gift, a little surprised. Every face stays inside the ring and fully visible',
   },
   {
+    id: 'pose-santa',
+    ko: '산타 모자와 루돌프 뿔',
+    pair: true,
+    en: 'A huge round Christmas wreath of green leaves, red berries, golden bells and red ribbons frames the scene, and two characters are inside the ring on soft snow. One wears a red Santa hat with white trim and holds out a round gift box with both hands. The other wears a small headband with two brown reindeer antlers and reaches both arms toward the gift with a delighted smile. Only the headwear is added: ears stay visible, noses and usual outfits stay unchanged. Every face stays inside the ring and fully visible',
+  },
+  {
     id: 'pose-blanket',
     ko: '담요 덮고 꾸벅꾸벅',
     pair: true,
@@ -52,6 +57,12 @@ export const POSES: PoseItem[] = [
     ko: '볼 앙 물기',
     pair: true,
     en: 'One character leans in from the side and playfully pretends to nibble the other\'s round cheek with a mischievous smile, holding on with both arms. The other sits still with a grumpy little pout, looking sideways. The cheek and both faces keep their normal shape, no stretching',
+  },
+  {
+    id: 'pose-mochi',
+    ko: '볼 쭈욱 늘어나기',
+    pair: true,
+    en: 'Two characters sit side by side. One playfully nibbles the other\'s round cheek, and that one cheek bulges sideways like a piece of thick soft mochi: short, plump, smooth and rounded, the same solid color as the rest of the face, with a clean outline, no streaks and no blur. Only the cheek stretches: the eyes, nose, mouth and head keep their normal shape. The stretched one sits calmly with a slightly grumpy, unimpressed face, the other looks mischievous and holds on with both arms',
   },
   {
     id: 'pose-lantern',
@@ -99,6 +110,17 @@ export const POSES: PoseItem[] = [
     id: 'pose-pumpkin',
     ko: '할로윈 호박 바구니',
     en: 'A Halloween evening: the characters stand in a row, each in their usual outfit and carrying a small jack-o\'-lantern candy basket. One grins excitedly with a hand on the cheek, and another peeks out from behind a giant carved pumpkin with a deadpan face',
+  },
+  {
+    id: 'pose-costume',
+    ko: '할로윈 모자 변장',
+    en: 'A Halloween evening: the characters stand side by side, each holding a small jack-o\'-lantern candy basket and wearing one different piece of Halloween headwear: a gray wolf hood with pointed ears, a purple witch hat, or a round orange pumpkin cap with a green stem. One makes a playful growling pose with a raised hand, another grins excitedly. Only the headwear is added: every face and the characters\' own ears stay visible, and the usual outfits stay unchanged',
+  },
+  {
+    id: 'pose-witch',
+    ko: '마녀 모자와 호박 수프',
+    pair: true,
+    en: 'A big round purple cauldron has tipped over on its side and thick orange pumpkin soup spills out with candies. One character sits in the opening of the cauldron, covered in soup up to the chest, with a teary, funny crying face. The other stands beside it wearing a purple witch hat and holding a small magic wand, one hand at the mouth in an oops expression. Only the hat is added: the ears stay visible and the usual outfit stays unchanged',
   },
   {
     id: 'pose-quilt',
