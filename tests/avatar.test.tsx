@@ -157,7 +157,7 @@ describe('함께하는 포즈 고르기', () => {
     await user.click(screen.getByRole('button', { name: '이 캐릭터로 배경화면 만들기' }));
     await user.click(screen.getByRole('button', { name: '다음' }));
     await user.click(screen.getByRole('button', { name: '다음' }));
-    expect(screen.getByText(/2명 이상 고르면 포즈 22가지를 모두/)).toBeInTheDocument();
+    expect(screen.getByText(/2명 이상 고르면 포즈 26가지를 모두/)).toBeInTheDocument();
     expect(within(screen.getByRole('group', { name: '함께하는 포즈' })).getAllByRole('button')).toHaveLength(1);
 
     await user.click(screen.getByRole('link', { name: '이전' }));
@@ -168,7 +168,7 @@ describe('함께하는 포즈 고르기', () => {
     await user.click(screen.getByRole('button', { name: '다음' }));
     await user.click(screen.getByRole('button', { name: '다음' }));
     const poses = screen.getByRole('group', { name: '함께하는 포즈' });
-    expect(within(poses).getAllByRole('button')).toHaveLength(22);
+    expect(within(poses).getAllByRole('button')).toHaveLength(26);
     await user.click(within(poses).getByRole('button', { name: '랜턴 들고 밤 산책' }));
     await user.click(screen.getByRole('button', { name: '미리보기' }));
     expect(screen.getByText(/small glass lantern with a glowing candle/)).toBeInTheDocument();
