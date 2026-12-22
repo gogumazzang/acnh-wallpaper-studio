@@ -20,6 +20,7 @@ import {
   findItem,
   type SceneCategoryId,
 } from './options';
+import { findPose } from './poses';
 import { CUSTOM, effectiveSceneItems, type SceneDraft } from './sceneDraft';
 
 export type PromptBlockKey = 'style' | 'characters' | 'scene' | 'composition' | 'output';
@@ -131,13 +132,24 @@ function awardText(actionId: string, holder: string, holderIsVillager: boolean, 
   return parts.join(' ');
 }
 
-export function buildPrompt(draft: SceneDraft, ctx: PromptContext): PromptBuild {
+/** 지금 고른 값으로 그림에 나오는 인원 */
+export function castCount(draft: SceneDraft, hasAvatar: boolean): number {
+  return (hasAvatar && castHasAvatar(draft.cast) ? 1 : 0) + (castHasVillagers(draft.cast) ? draft.villagerIds.length : 0);
+}
+
+export function buildPrompt(input: SceneDraft, ctx: PromptContext): PromptBuild {
   const notes: string[] = [];
+  const count = castCount(input, Boolean(ctx.avatar));
+  // 함께하는 포즈는 2명부터. 1명이면 AI가 없는 캐릭터를 지어내므로 포즈를 뺀다
+  const tooFew = findPose(input.actionId) !== undefined && count < 2;
+  const draft = tooFew ? { ...input, actionId: null } : input;
+  const pose = findPose(draft.actionId);
+  if (tooFew) notes.push('고른 포즈는 2명 이상일 때만 쓸 수 있어서 프롬프트에서 뺐어요. 주민대표나 주민을 더 골라 주세요.');
   const blocks: PromptBlock[] = [];
 
   // 1. 스타일
   const modeText =
-    draft.mode === 'game'
+    draft.mode === 'game' && !pose?.imaginary
       ? 'Game screenshot: a scene, objects and camera that are possible in the actual game.'
       : 'Imagination: a scene that would be hard to create in the game, still rendered in the same soft 3D game style.';
   blocks.push({ key: 'style', label: '스타일', text: `${STYLE_TEXT} ${modeText}` });
@@ -246,17 +258,18 @@ export function buildPrompt(draft: SceneDraft, ctx: PromptContext): PromptBuild 
         draft.actionId === CUSTOM
           ? draft.actionCustom.trim() && `"${draft.actionCustom.trim()}"`
           : actionEn(draft);
-      if (act) compParts.push(`${act.charAt(0).toUpperCase()}${act.slice(1)}, with natural poses.`);
+      if (act) compParts.push(`${act.charAt(0).toUpperCase()}${act.slice(1)}${pose ? '' : ', with natural poses'}.`);
+      if (pose?.pair && castCount > 2) compParts.push('Everyone else stays close beside the two, watching with a smile.');
       if (season?.groupEn && castCount >= 2) compParts.push(`${season.groupEn}.`);
       if (season?.posesEn && castCount >= 2) compParts.push(`${castCount === 2 ? season.posesEn.two : season.posesEn.many}.`);
-      if (season)
+      if (season || pose)
         compParts.push(
           castCount === 1
             ? 'Only this one character appears; no other animals, villagers or people.'
             : `Only these ${castCount} characters appear; no other animals, villagers or people.`,
         );
     }
-    compParts.push('Feet on the ground, consistent lighting and shadows on every character, no overlapping faces or hands, no distorted joints.');
+    compParts.push(`${pose?.imaginary ? 'Consistent' : 'Feet on the ground, consistent'} lighting and shadows on every character, no overlapping faces or hands, no distorted joints.`);
     const size = SIZES.find((s) => s.id === draft.size)!;
     const pos = POSITIONS.find((p) => p.id === draft.position)!;
     compParts.push(`Characters ${size.en}, ${pos.en}, ${comp.en}; the background stays clearly visible.`);
@@ -287,7 +300,8 @@ export function buildPrompt(draft: SceneDraft, ctx: PromptContext): PromptBuild 
   }
   blocks.push({ key: 'output', label: '출력 · 금지', text: outParts.join(' ') });
 
-  const fullText = blocks.map((b) => b.text).join('\n\n');
+  // 장면을 안 골랐다는 안내는 화면에만 보이고, 복사하는 글에는 넣지 않는다
+  const fullText = blocks.filter((b) => b.key !== 'scene' || sceneParts.length > 0).map((b) => b.text).join('\n\n');
   return { blocks, fullText, notes };
 }
 
