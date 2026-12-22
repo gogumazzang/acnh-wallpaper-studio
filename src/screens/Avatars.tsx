@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { FEATURE_KEYS } from '../data/samples';
 import { newAvatar, useAppState } from '../state/AppState';
+import { AvatarPromptCard } from './AvatarPromptCard';
 import { FeatureReader } from './FeatureReader';
 import { Button, Placeholder, StatusBanner, TabBar } from '../ui';
 
@@ -76,7 +77,7 @@ export function Avatars() {
             <div className="mini-steps" aria-label="주민대표 만들기 단계">
               <span className={avatar.photoUrl ? 'on' : 'off'}>{avatar.photoUrl ? '✓ ' : '① '}사진</span>
               <span className={filledCount > 0 ? 'on' : 'off'}>{filledCount > 0 ? '✓ ' : '② '}특징 적기</span>
-              <span className="off">③ 변환·승인</span>
+              <span className="off">③ 프롬프트 복사</span>
             </div>
 
             <label className="photo-pick">
@@ -140,12 +141,7 @@ export function Avatars() {
               ))}
             </section>
 
-            <div className="convert-box">
-              <Placeholder kind="not-generated" shape="wide" text="아직 변환되지 않았어요" />
-              <Button disabled block disabledReason="사진 변환은 이미지 API 연결 후 사용할 수 있어요.">
-                변환하기 (연결 필요)
-              </Button>
-            </div>
+            <AvatarPromptCard key={`prompt-${avatar.id}`} avatar={avatar} />
           </>
         )}
       </div>

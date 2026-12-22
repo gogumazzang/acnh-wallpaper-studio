@@ -39,7 +39,7 @@ export type PromptContext = {
   villagers: Villager[];
 };
 
-const STYLE_TEXT =
+export const STYLE_TEXT =
   'Soft, rounded 3D game graphics in the style of Animal Crossing: New Horizons, with in-game materials, lighting, shadows, colors and camera. Not photorealistic, not anime, not watercolor, not a generic AI illustration.';
 
 /** 장면 카테고리의 선택값을 영어 문구 목록으로 바꾼다. 직접 입력은 사용자가 쓴 그대로 넣는다. */
@@ -148,7 +148,7 @@ export function buildPrompt(draft: SceneDraft, ctx: PromptContext): PromptBuild 
   const avatar = castHasAvatar(draft.cast) ? ctx.avatar : undefined;
   if (avatar) {
     charParts.push(avatarText(avatar));
-    if (avatar.status !== 'approved') notes.push('주민대표 참조 이미지가 아직 없어요. 변환·승인 기능은 이미지 API 연결 후 사용할 수 있어요.');
+    if (avatar.status !== 'approved') notes.push('주민대표 참조 이미지가 아직 없어요. 프롬프트를 붙일 때 캐릭터 사진도 함께 붙여 주세요.');
     if (avatar.isExample) notes.push('주민대표 특징은 예시 값이에요.');
   }
   const chosen = castHasVillagers(draft.cast) ? pickVillagers(draft, ctx) : [];
