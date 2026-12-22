@@ -4,13 +4,15 @@ import type { OptionItem } from './options';
  * 함께하는 포즈 (2026-12-22 사용자 요청). 사용자가 보여 준 포즈 그림의 동작만 글로 옮겼다.
  * 그림 자체는 재배포가 금지된 것이 있어 저장소에도 이미지 도구에도 넣지 않는다.
  * 원래 그림에 있던 변장(물고기 옷, 마녀 등)은 넣지 않는다: 캐릭터의 옷과 얼굴 모양을 바꾸지 않기 위해서다.
- * 모두 2명 이상이 하는 동작이고, 글은 인원이 늘어도 어색하지 않게 적는다.
+ * solo가 없으면 2명 이상이 하는 동작이고, 글은 인원이 늘어도 어색하지 않게 적는다.
  */
 export type PoseItem = OptionItem & {
   /** 거대한 물건을 타거나 떠다니는 장면: 게임 화면 문구와 '발은 땅에' 조건을 쓰지 않는다 */
   imaginary?: boolean;
   /** 두 사람 사이의 동작. 3명 이상이면 나머지는 옆에서 지켜보게 한다 */
   pair?: boolean;
+  /** 1명이어도 되는 포즈 */
+  solo?: boolean;
 };
 
 export const POSES: PoseItem[] = [
@@ -101,6 +103,42 @@ export const POSES: PoseItem[] = [
     ko: '거대 음료 잔에서 놀기',
     imaginary: true,
     en: 'The characters are tiny and play around one giant glass of orange fruit punch with big ice cubes, a straw, orange slices and a paper umbrella. One floats in the drink with both arms resting on the rim of the glass, and another sits on the rim holding the paper umbrella. Big orange slices float in the background',
+  },
+  {
+    id: 'pose-shark',
+    ko: '상어 인형 안고 졸기',
+    solo: true,
+    en: 'Lying on the tummy and hugging a big long shark plush toy with both arms, chin sunk into the soft plush, dozing off with sleepy closed eyes and rosy cheeks. The face stays above the plush and fully visible',
+  },
+  {
+    id: 'pose-mat',
+    ko: '돗자리에 나란히 엎드리기',
+    pair: true,
+    en: 'Two characters lie on their tummies side by side on one big square mat, heads toward the viewer and close together, chins resting on folded arms. One looks lazily at the viewer with half-open eyes, the other has fallen asleep. Low camera, both faces fully visible',
+  },
+  {
+    id: 'pose-futon',
+    ko: '이불 속에서 뒹굴뒹굴',
+    pair: true,
+    en: 'Two characters lie on their tummies side by side under one thick fluffy quilt that covers their backs like a cave, only the heads and hands peeking out toward the viewer. One rests the chin on both hands with a bright smile, the other is melting into sleep. On the floor in front of them are open books with plain blank pages, a handheld game console without logos and a few mandarins',
+  },
+  {
+    id: 'pose-balls',
+    ko: '큰 공에 앉아 인사',
+    pair: true,
+    en: 'Two characters sit side by side, each on top of a big plain round ball, leaning on each other. Each raises one hand beside the face in a cheerful greeting and rests the other hand on the ball between the knees. One laughs with a wide smile, the other tilts the head and smiles softly. Simple rounded in-game hands',
+  },
+  {
+    id: 'pose-sleep',
+    ko: '인형 안고 낮잠',
+    pair: true,
+    en: 'Two characters nap side by side in a big soft bed with frilly pillows, tucked under one blanket with heart patches. Each hugs a small stuffed toy, one a bunny plush and one a teddy bear plush, sleeping peacefully. Seen slightly from above, both faces fully visible',
+  },
+  {
+    id: 'pose-cushion',
+    ko: '쿠션 아지트에서 간식',
+    pair: true,
+    en: 'Two characters sit facing each other on a soft blanket surrounded by big cushions, each holding a small teddy bear plush on the lap and chatting happily. Between them is a small tray with a bowl of snacks and two cups of juice. Paper moon, star and heart ornaments hang on strings from above',
   },
 ];
 

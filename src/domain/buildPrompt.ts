@@ -140,8 +140,9 @@ export function castCount(draft: SceneDraft, hasAvatar: boolean): number {
 export function buildPrompt(input: SceneDraft, ctx: PromptContext): PromptBuild {
   const notes: string[] = [];
   const count = castCount(input, Boolean(ctx.avatar));
-  // 함께하는 포즈는 2명부터. 1명이면 AI가 없는 캐릭터를 지어내므로 포즈를 뺀다
-  const tooFew = findPose(input.actionId) !== undefined && count < 2;
+  // 함께하는 포즈는 (solo 말고는) 2명부터. 1명이면 AI가 없는 캐릭터를 지어내므로 포즈를 뺀다
+  const picked = findPose(input.actionId);
+  const tooFew = picked !== undefined && !picked.solo && count < 2;
   const draft = tooFew ? { ...input, actionId: null } : input;
   const pose = findPose(draft.actionId);
   if (tooFew) notes.push('고른 포즈는 2명 이상일 때만 쓸 수 있어서 프롬프트에서 뺐어요. 주민대표나 주민을 더 골라 주세요.');
@@ -259,6 +260,7 @@ export function buildPrompt(input: SceneDraft, ctx: PromptContext): PromptBuild 
           ? draft.actionCustom.trim() && `"${draft.actionCustom.trim()}"`
           : actionEn(draft);
       if (act) compParts.push(`${act.charAt(0).toUpperCase()}${act.slice(1)}${pose ? '' : ', with natural poses'}.`);
+      if (pose?.solo && castCount > 1) compParts.push('Everyone does the same, side by side, each with their own.');
       if (pose?.pair && castCount > 2) compParts.push('Everyone else stays close beside the two, watching with a smile.');
       if (season?.groupEn && castCount >= 2) compParts.push(`${season.groupEn}.`);
       if (season?.posesEn && castCount >= 2) compParts.push(`${castCount === 2 ? season.posesEn.two : season.posesEn.many}.`);

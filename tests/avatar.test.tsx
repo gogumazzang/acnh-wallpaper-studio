@@ -149,7 +149,7 @@ describe('변환 프롬프트', () => {
 });
 
 describe('함께하는 포즈 고르기', () => {
-  it('1명이면 안내만 보이고, 주민대표와 주민을 함께 고르면 포즈를 고를 수 있다', async () => {
+  it('1명이면 혼자 하는 포즈와 안내만 보이고, 주민대표와 주민을 함께 고르면 포즈를 고를 수 있다', async () => {
     const user = userEvent.setup();
     open();
     await user.click(screen.getByRole('button', { name: '사진 없이 특징만 입력하기' }));
@@ -157,8 +157,8 @@ describe('함께하는 포즈 고르기', () => {
     await user.click(screen.getByRole('button', { name: '이 캐릭터로 배경화면 만들기' }));
     await user.click(screen.getByRole('button', { name: '다음' }));
     await user.click(screen.getByRole('button', { name: '다음' }));
-    expect(screen.getByText(/2명 이상 고르면 포즈 15가지/)).toBeInTheDocument();
-    expect(screen.queryByRole('group', { name: '함께하는 포즈' })).not.toBeInTheDocument();
+    expect(screen.getByText(/2명 이상 고르면 포즈 21가지를 모두/)).toBeInTheDocument();
+    expect(within(screen.getByRole('group', { name: '함께하는 포즈' })).getAllByRole('button')).toHaveLength(1);
 
     await user.click(screen.getByRole('link', { name: '이전' }));
     await user.click(screen.getByRole('link', { name: '이전' }));
@@ -168,7 +168,7 @@ describe('함께하는 포즈 고르기', () => {
     await user.click(screen.getByRole('button', { name: '다음' }));
     await user.click(screen.getByRole('button', { name: '다음' }));
     const poses = screen.getByRole('group', { name: '함께하는 포즈' });
-    expect(within(poses).getAllByRole('button')).toHaveLength(15);
+    expect(within(poses).getAllByRole('button')).toHaveLength(21);
     await user.click(within(poses).getByRole('button', { name: '랜턴 들고 밤 산책' }));
     await user.click(screen.getByRole('button', { name: '미리보기' }));
     expect(screen.getByText(/small glass lantern with a glowing candle/)).toBeInTheDocument();
