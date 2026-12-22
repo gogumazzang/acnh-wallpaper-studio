@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getConflicts, randomScene } from '../domain/compatibility';
 import { MODES, SCENE_CATEGORIES, findItem, type SceneCategoryId } from '../domain/options';
+import { findPreset } from '../domain/presets';
 import { CUSTOM } from '../domain/sceneDraft';
 import { useDraft } from '../state/AppState';
 import { Button, Card, CardLine, LinkButton, OptionCell, StatusBanner, StepBar } from '../ui';
@@ -13,6 +14,7 @@ export function Scene() {
   const [tab, setTab] = useState<SceneCategoryId>('place');
   const category = SCENE_CATEGORIES.find((c) => c.id === tab)!;
   const selected = draft.scene[tab];
+  const preset = findPreset(draft.presetId);
   const conflicts = getConflicts(draft.scene);
 
   function valueText(cat: SceneCategoryId): string | undefined {
@@ -62,6 +64,11 @@ export function Scene() {
       </header>
 
       <div className="screen-body">
+        {preset && (
+          <StatusBanner tone="info">
+            {`완성 장면 "${preset.season} · ${preset.ko}"을 쓰고 있어요. 장소, 시간, 날씨를 고르면 완성 장면이 풀려요.`}
+          </StatusBanner>
+        )}
         <section id="scene-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="stack">
           <p className="caption" style={{ margin: 0 }}>
             {category.multi ? `여러 개 선택 · ${selected.length}개 선택됨` : '하나만 선택'}

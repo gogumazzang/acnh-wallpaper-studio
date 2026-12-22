@@ -192,6 +192,11 @@ export const SEASON_ACTIONS: (OptionItem & { season: string; groupEn?: string; p
     ko: '벚꽃 꽃놀이',
     en: 'having a cherry blossom picnic under blooming pink cherry blossom trees, pink petals gently falling. Props: a large checkered picnic blanket, a wicker picnic basket, plates of sandwiches and fruit, cups of juice, a small cherry-blossom lantern and a bouquet of tulips',
     groupEn: 'Each character does something different: eating, pouring juice, waving',
+    // 2026-12-22 사용자 승인 그림(소풍)의 자세
+    posesEn: {
+      two: 'They sit close side by side on the blanket, turned slightly toward each other, legs resting flat on the blanket',
+      many: 'They sit close side by side in one row on the blanket, turned slightly toward each other, legs resting flat on the blanket, every face fully visible',
+    },
   },
   {
     id: 'splash',
@@ -199,11 +204,33 @@ export const SEASON_ACTIONS: (OptionItem & { season: string; groupEn?: string; p
     ko: '바다 물놀이',
     en: 'playing in the shallow water at the beach on a bright summer day: standing in gentle knee-deep waves and happily splashing water, keeping the usual outfits',
   },
+  // 2026-12-22 사용자 승인: 불꽃이 캐릭터와 겹치거나 손이 엉키면 어색해서, 불은 앞쪽에 따로 두고 컵은 각자 두 손으로 든다
+  {
+    id: 'campfire',
+    season: '여름',
+    ko: '캠핑장 모닥불',
+    en: 'sitting on one low wooden log at a campsite and holding a simple mug of cocoa with both hands in front of the chest. A small, low campfire burns on the ground in front and a little to the side, with clear empty grass between the fire and the log, so the flames do not overlap anyone',
+    posesEn: {
+      two: 'They sit close side by side on the log, shoulders touching, heads tilted slightly toward each other, each with their own mug, whole bodies and feet fully visible',
+      many: 'They sit close side by side in one row on the log, smiling at each other, each with their own mug, whole bodies and feet fully visible',
+    },
+  },
   {
     id: 'maple',
     season: '가을',
     ko: '단풍놀이',
     en: 'enjoying the autumn leaves: strolling under trees full of orange and red maple leaves, a few leaves drifting down and fallen leaves on the ground',
+  },
+  // 2026-12-22 사용자 요청: 가을은 단풍잎 또는 은행잎
+  {
+    id: 'ginkgo',
+    season: '가을',
+    ko: '은행잎 길 산책',
+    en: 'walking toward the viewer on a path covered with small fan-shaped yellow ginkgo leaves, a few leaves drifting through the air, one foot stepping gently forward',
+    posesEn: {
+      two: 'They walk side by side holding hands with their inner hands between them, arms hanging low and relaxed, leaning slightly toward each other, both faces fully visible',
+      many: 'They walk side by side in one row, close together, arms relaxed, smiling at each other, every face fully visible',
+    },
   },
   {
     id: 'harvest',
@@ -320,6 +347,18 @@ export const RATIOS = [
   { id: 'square', label: '정사각형', en: 'square image (1:1)', w: 1, h: 1, clockZone: 0 },
 ] as const;
 export type RatioId = (typeof RATIOS)[number]['id'];
+
+/**
+ * PC 바탕화면 아이콘 자리 (2026-12-22 사용자 요청). 윈도우는 보통 왼쪽, 맥은 보통 오른쪽에 아이콘이 놓인다.
+ * PC 비율에서만 쓴다.
+ */
+export const ICON_SIDES = [
+  { id: 'none', label: '안 비움' },
+  { id: 'left', label: '왼쪽(윈도우)' },
+  { id: 'right', label: '오른쪽(맥)' },
+  { id: 'both', label: '양쪽' },
+] as const;
+export type IconSideId = (typeof ICON_SIDES)[number]['id'];
 
 /** 월페이퍼에 누가 나오는지 (MASTER GUIDELINES 12절 + 풍경만) */
 export const CASTS = [

@@ -6,7 +6,8 @@ import { buildPrompt } from '../src/domain/buildPrompt';
 import { dialogueBoxes } from '../src/domain/dialogueOverlay';
 import { getConflicts, randomScene } from '../src/domain/compatibility';
 import { getFrameLayout } from '../src/domain/layout';
-import { RATIOS, SCENE_CATEGORIES, findItem } from '../src/domain/options';
+import { PRESETS } from '../src/domain/presets';
+import { ACTIONS, RATIOS, SCENE_CATEGORIES, findItem } from '../src/domain/options';
 import { CUSTOM, draftReducer, emptyScene, initialDraft, type DraftAction, type SceneDraft } from '../src/domain/sceneDraft';
 
 const apply = (actions: DraftAction[], start: SceneDraft = initialDraft()) => actions.reduce(draftReducer, start);
@@ -534,5 +535,44 @@ describe('함께하는 포즈 (2026-12-22)', () => {
     const p = build('pose-tree', 1, 'villagers');
     expect(p.fullText).not.toContain('Christmas tree');
     expect(p.notes.some((n) => n.includes('2명 이상'))).toBe(true);
+  });
+});
+
+describe('완성 장면', () => {
+  const ctx = { avatar: { ...EXAMPLE_AVATAR, isExample: false }, villagers: VILLAGERS };
+
+  it('모든 완성 장면의 주민과 행동이 실제로 있고, 모든 비율에서 장면 글이 들어간다', () => {
+    for (const p of PRESETS) {
+      for (const id of p.villagerIds) expect(findVillager(id)).toBeDefined();
+      if (p.actionId) expect(ACTIONS.some((a) => a.id === p.actionId)).toBe(true);
+      for (const r of RATIOS) {
+        const text = buildPrompt(apply([{ type: 'applyPreset', id: p.id }, { type: 'setRatio', ratio: r.id }]), ctx).fullText;
+        expect(text).toContain(p.en);
+        expect(text).toContain('no white margins');
+        expect(text.includes('for the clock')).toBe(r.clockZone > 0);
+        expect(text.includes('phone screens crop')).toBe(r.id === 'mobile' || r.id === 'lock');
+        expect(text.includes('The whole group')).toBe(p.cast !== 'scenery' && (r.id === 'mobile' || r.id === 'lock'));
+        expect(text.includes('lock screen buttons')).toBe(r.id === 'lock');
+        expect(text.includes('for desktop icons')).toBe(r.id === 'pc');
+      }
+    }
+  });
+
+  it('윈도우는 왼쪽, 맥은 오른쪽을 비우고 물건은 반대쪽에 둔다', () => {
+    const base: DraftAction[] = [{ type: 'applyPreset', id: 'spring-river' }, { type: 'setRatio', ratio: 'pc' }];
+    expect(buildPrompt(apply(base), ctx).fullText).toMatch(/Keep the left half.*main objects in the right half/);
+    expect(buildPrompt(apply([...base, { type: 'setIconSide', side: 'right' }]), ctx).fullText).toMatch(/Keep the right half.*main objects in the left half/);
+  });
+
+  it('아이콘 자리와 캐릭터 위치가 겹치지 않는다', () => {
+    const left = apply([{ type: 'setIconSide', side: 'left' }]);
+    expect(left.position).toBe('right');
+    expect(draftReducer(left, { type: 'setPosition', position: 'left' }).iconSide).toBe('none');
+  });
+
+  it('장소·시간·날씨를 직접 고르면 완성 장면이 풀리고, 소품은 함께 쓸 수 있다', () => {
+    const p: DraftAction = { type: 'applyPreset', id: 'winter-night' };
+    expect(apply([p, { type: 'toggleSceneItem', category: 'place', itemId: 'beach' }]).presetId).toBeNull();
+    expect(apply([p, { type: 'toggleSceneItem', category: 'props', itemId: 'bench' }]).presetId).toBe('winter-night');
   });
 });

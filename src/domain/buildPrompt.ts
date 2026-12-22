@@ -8,6 +8,7 @@ import {
   chocoBoxText,
   COMPOSITIONS,
   EXPRESSIONS,
+  ICON_SIDES,
   LAYOUTS,
   POSITIONS,
   RATIOS,
@@ -21,6 +22,7 @@ import {
   type SceneCategoryId,
 } from './options';
 import { findPose } from './poses';
+import { findPreset } from './presets';
 import { CUSTOM, effectiveSceneItems, type SceneDraft } from './sceneDraft';
 
 export type PromptBlockKey = 'style' | 'characters' | 'scene' | 'composition' | 'output';
@@ -132,6 +134,34 @@ function awardText(actionId: string, holder: string, holderIsVillager: boolean, 
   return parts.join(' ');
 }
 
+/**
+ * 화면별 자리 비우기 (2026-12-22).
+ * - 폰: Canva는 9:16으로 그리고 폰은 9:19.5라 양옆이 잘린다 → 중요한 것은 가운데 75% 안에
+ * - 잠금 화면: 아래쪽 손전등·카메라 버튼 자리도 단순하게
+ * - PC: 고른 아이콘 자리를 하늘·땅·물로만 채운다. '비워 둔다'고만 쓰면 흰 여백이 생긴다
+ */
+function frameText(draft: SceneDraft, withChars: boolean, people: number): string[] {
+  const parts: string[] = [];
+  const things = withChars ? 'the characters and main objects' : 'the main objects';
+  if (draft.ratio === 'mobile' || draft.ratio === 'lock')
+    parts.push(`Keep ${things} inside the middle 75% of the width, because phone screens crop the left and right edges.`);
+  // 75%만 적으면 두 명이 화면 끝에 닿았다 (2026-12-22 은행잎 산책 시험).
+  // 1명일 때는 넣지 않는다: 'group'이라는 말 때문에 AI가 없는 캐릭터를 지어낸다
+  if (people >= 2 && (draft.ratio === 'mobile' || draft.ratio === 'lock'))
+    parts.push(`The whole group together is only about ${people === 2 ? 60 : 70}% as wide as the image, with clear background on both sides.`);
+  if (draft.ratio === 'lock') parts.push('Keep the bottom 12% simple, only ground or water, for the lock screen buttons.');
+  if (draft.ratio === 'pc' && draft.iconSide !== 'none') {
+    const calm = 'calm and simple for desktop icons, filled only with open sky, ground, water or soft distant scenery, with no objects';
+    parts.push(
+      draft.iconSide === 'both'
+        ? `Keep the far left quarter and the far right quarter of the image ${calm}; place ${things} in the middle.`
+        : `Keep the ${draft.iconSide} half of the image ${calm}; place ${things} in the ${draft.iconSide === 'left' ? 'right' : 'left'} half.`,
+    );
+  }
+  parts.push('The picture fills the whole frame from edge to edge: no white margins, no frame, no border.');
+  return parts;
+}
+
 /** 지금 고른 값으로 그림에 나오는 인원 */
 export function castCount(draft: SceneDraft, hasAvatar: boolean): number {
   return (hasAvatar && castHasAvatar(draft.cast) ? 1 : 0) + (castHasVillagers(draft.cast) ? draft.villagerIds.length : 0);
@@ -191,6 +221,8 @@ export function buildPrompt(input: SceneDraft, ctx: PromptContext): PromptBuild 
   const mood = sceneWords(draft, 'mood');
   const props = sceneWords(draft, 'props');
   const sceneParts: string[] = [];
+  const preset = findPreset(draft.presetId);
+  if (preset) sceneParts.push(`${preset.en}.`);
   const setting = [place.join(''), time.join('')].filter(Boolean).join(' ');
   if (setting) sceneParts.push(`${setting.charAt(0).toUpperCase()}${setting.slice(1)}.`);
   if (weather.length) sceneParts.push(`Weather: ${weather.join('')}.`);
@@ -294,6 +326,7 @@ export function buildPrompt(input: SceneDraft, ctx: PromptContext): PromptBuild 
         ? `Keep the top ${Math.round(ratio.clockZone * 100)}% of the image free of characters for the clock.`
         : `Keep the top ${Math.round(ratio.clockZone * 100)}% of the image calm and simple, such as open sky, for the clock.`,
     );
+  if (layout === 'single' && !(withChars && draft.actionId === 'selfie')) outParts.push(...frameText(draft, withChars, (avatar ? 1 : 0) + chosen.length));
   if (withChars) {
     outParts.push('Characters must not be cut off by the frame.');
     outParts.push('Avoid: distorted hands or joints, merged characters, changed character designs, objects turned into other objects, added details, text or watermarks.');
@@ -315,6 +348,8 @@ export function koreanSummary(draft: SceneDraft, ctx: PromptContext): string {
   if (castHasAvatar(draft.cast) && ctx.avatar) who.push('나의 대표');
   who.push(...chosen);
   parts.push(castHasCharacters(draft.cast) ? who.join(' + ') || CASTS.find((c) => c.id === draft.cast)!.label : '풍경만');
+  const preset = findPreset(draft.presetId);
+  if (preset) parts.push(`${preset.season} ${preset.ko}`);
   for (const cat of SCENE_CATEGORIES) {
     const items = effectiveSceneItems(draft, cat.id).map((id) =>
       id === CUSTOM ? (draft.custom[cat.id] ?? '').trim() : findItem(cat.id, id)?.ko ?? id,
@@ -333,5 +368,6 @@ export function koreanSummary(draft: SceneDraft, ctx: PromptContext): string {
     parts.push(POSITIONS.find((p) => p.id === draft.position)!.label);
   }
   parts.push(RATIOS.find((r) => r.id === draft.ratio)!.label);
+  if (draft.ratio === 'pc' && draft.iconSide !== 'none') parts.push(`아이콘 자리 ${ICON_SIDES.find((s) => s.id === draft.iconSide)!.label}`);
   return parts.join(' · ');
 }

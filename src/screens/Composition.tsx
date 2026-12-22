@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { BASE_ACTIONS, SEASON_ACTIONS, CHOCO_BOXES, VALENTINE_ACTIONS, COMPOSITIONS, EXPRESSIONS, LAYOUTS, POSITIONS, RATIOS, SIZES, castHasCharacters } from '../domain/options';
+import { BASE_ACTIONS, SEASON_ACTIONS, CHOCO_BOXES, VALENTINE_ACTIONS, COMPOSITIONS, EXPRESSIONS, ICON_SIDES, LAYOUTS, POSITIONS, RATIOS, SIZES, castHasCharacters } from '../domain/options';
 import { VILLAGERS } from '../data/villagers';
 import { castCount } from '../domain/buildPrompt';
 import { POSES } from '../domain/poses';
@@ -177,6 +177,12 @@ export function Composition() {
                 (비워 둠)
               </div>
             )}
+            {draft.ratio === 'pc' && (draft.iconSide === 'left' || draft.iconSide === 'both') && (
+              <div className="frame__icons" style={{ left: 0, width: draft.iconSide === 'both' ? '25%' : '50%' }}>아이콘</div>
+            )}
+            {draft.ratio === 'pc' && (draft.iconSide === 'right' || draft.iconSide === 'both') && (
+              <div className="frame__icons" style={{ right: 0, width: draft.iconSide === 'both' ? '25%' : '50%' }}>아이콘</div>
+            )}
             <div className="frame__horizon" style={{ top: '62%' }} />
             {withChars && (
             <div
@@ -199,6 +205,16 @@ export function Composition() {
                 <Pill key={r.id} label={r.label} selected={draft.ratio === r.id} onClick={() => update({ type: 'setRatio', ratio: r.id })} />
               ))}
             </div>
+            {draft.ratio === 'pc' && (
+              <>
+                <span className="caption">비워 둘 아이콘 자리</span>
+                <div className="pill-row" role="group" aria-label="비워 둘 아이콘 자리">
+                  {ICON_SIDES.map((s) => (
+                    <Pill key={s.id} label={s.label} selected={draft.iconSide === s.id} onClick={() => update({ type: 'setIconSide', side: s.id })} />
+                  ))}
+                </div>
+              </>
+            )}
             {withChars && (
               <>
                 <span className="caption">위치</span>

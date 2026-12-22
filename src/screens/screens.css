@@ -2,6 +2,13 @@
 
 /* 홈 */
 .home-hero { display: flex; flex-direction: column; gap: var(--space-3); }
+/* 좁은 창에서는 한 줄에 하나로 줄어든다 */
+.preset-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--space-2); }
+.preset-card {
+  border: none; border-radius: 18px; background: var(--card); box-shadow: var(--shadow-card); color: var(--ink);
+  padding: 12px; min-height: var(--touch-min); text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 2px;
+}
+.preset-card__title { font-size: 14px; line-height: 20px; }
 .status-badge { align-self: flex-start; border-radius: var(--radius-pill); padding: 4px 12px; font-size: 12px; line-height: 18px; }
 .status-badge--off { background: var(--peach-soft); color: var(--ink); }
 .empty { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); text-align: center; padding: var(--space-6) var(--space-4); }
@@ -80,6 +87,7 @@ textarea.reader-text { border-radius: var(--radius-md); }
   background: var(--sky-soft); overflow: hidden;
 }
 .frame__clock { position: absolute; left: 0; right: 0; top: 0; background: var(--butter); color: var(--on-accent); display: flex; align-items: center; justify-content: center; text-align: center; font-size: 11px; line-height: 14px; }
+.frame__icons { position: absolute; top: 0; bottom: 0; background: var(--butter); color: var(--on-accent); display: flex; align-items: center; justify-content: center; text-align: center; font-size: 10px; line-height: 12px; }
 .frame__horizon { position: absolute; left: 0; right: 0; height: 2px; background: var(--placeholder-line); opacity: .6; }
 .frame__char {
   position: absolute; border: 2px dashed var(--leaf-deep); border-radius: var(--radius-sm);
@@ -150,4 +158,9 @@ textarea.text-input {
   padding-bottom: 10px;
   line-height: 1.45;
   font-family: var(--font-body);
+}
+
+/* 아주 좁은 창(접는 폰 바깥 화면 등)에서는 아래 버튼을 줄바꿈해 잘리지 않게 한다 */
+@media (max-width: 319px) {
+  .bottom-bar { flex-wrap: wrap; }
 }

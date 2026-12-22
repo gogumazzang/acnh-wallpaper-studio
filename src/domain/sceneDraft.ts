@@ -8,6 +8,7 @@ import {
   type CastId,
   type ChocoBoxId,
   type CompositionId,
+  type IconSideId,
   type LayoutId,
   type ModeId,
   type PositionId,
@@ -16,6 +17,7 @@ import {
   type SizeId,
   type VillagerModeId,
 } from './options';
+import { findPreset } from './presets';
 
 export const CUSTOM = 'custom';
 
@@ -34,6 +36,10 @@ export type SceneDraft = {
   position: PositionId;
   composition: CompositionId;
   ratio: RatioId;
+  /** PC 비율에서 비워 둘 바탕화면 아이콘 자리 */
+  iconSide: IconSideId;
+  /** 완성 장면 (PRESETS id). 장소·시간·날씨를 직접 고르면 풀린다 */
+  presetId: string | null;
   /** 그림 구성: 한 장 / 4컷 이야기 / 대사창 */
   layout: LayoutId;
   /** 4컷 이야기: 칸마다 장면 설명 (4칸) */
@@ -66,6 +72,8 @@ export function initialDraft(): SceneDraft {
     position: 'lower',
     composition: 'balanced',
     ratio: 'mobile',
+    iconSide: 'none',
+    presetId: null,
     layout: 'single',
     panels: ['', '', '', ''],
     expression: 'default',
@@ -91,6 +99,9 @@ export type DraftAction =
   | { type: 'setPosition'; position: PositionId }
   | { type: 'setComposition'; composition: CompositionId }
   | { type: 'setRatio'; ratio: RatioId }
+  | { type: 'setIconSide'; side: IconSideId }
+  | { type: 'applyPreset'; id: string }
+  | { type: 'clearPreset' }
   | { type: 'setLayout'; layout: LayoutId }
   | { type: 'setPanel'; index: number; text: string }
   | { type: 'setExpression'; id: string }
@@ -98,6 +109,15 @@ export type DraftAction =
   | { type: 'setDialogueLine'; index: number; text: string }
   | { type: 'setCatchphrase'; text: string }
   | { type: 'reset' };
+
+/** 아이콘 자리를 비웠을 때 캐릭터를 놓을 자리 */
+const ICON_SIDE_POSITION: Record<IconSideId, PositionId> = { none: 'lower', left: 'right', right: 'left', both: 'lower' };
+
+function iconSideFits(side: IconSideId, position: PositionId): boolean {
+  if (side === 'none') return true;
+  if (side === 'both') return position === 'center' || position === 'lower';
+  return position === ICON_SIDE_POSITION[side];
+}
 
 /** 모드별 주민 최대 인원 */
 export function villagerLimit(mode: VillagerModeId): number {
@@ -144,6 +164,8 @@ export function draftReducer(state: SceneDraft, action: DraftAction): SceneDraft
       return {
         ...state,
         scene: { ...state.scene, [action.category]: next },
+        // 장소·시간·날씨는 완성 장면과 부딪히므로 직접 고르면 완성 장면을 푼다
+        presetId: ['place', 'time', 'weather'].includes(action.category) ? null : state.presetId,
         randomized: state.randomized.filter((c) => c !== action.category),
       };
     }
@@ -153,6 +175,7 @@ export function draftReducer(state: SceneDraft, action: DraftAction): SceneDraft
       return {
         ...state,
         scene: action.scene,
+        presetId: null,
         randomized: SCENE_CATEGORIES.map((c) => c.id),
       };
     case 'setAction':
@@ -162,11 +185,37 @@ export function draftReducer(state: SceneDraft, action: DraftAction): SceneDraft
     case 'setSize':
       return { ...state, size: action.size };
     case 'setPosition':
-      return { ...state, position: action.position };
+      // 비워 둘 아이콘 자리에 캐릭터를 놓으면 아이콘 자리를 푼다
+      return {
+        ...state,
+        position: action.position,
+        iconSide: state.iconSide !== 'none' && !iconSideFits(state.iconSide, action.position) ? 'none' : state.iconSide,
+      };
     case 'setComposition':
       return { ...state, composition: action.composition };
     case 'setRatio':
       return { ...state, ratio: action.ratio };
+    case 'setIconSide':
+      return {
+        ...state,
+        iconSide: action.side,
+        position: iconSideFits(action.side, state.position) ? state.position : ICON_SIDE_POSITION[action.side],
+      };
+    case 'applyPreset': {
+      const preset = findPreset(action.id);
+      if (!preset) return state;
+      return {
+        ...initialDraft(),
+        cast: preset.cast,
+        villagerIds: preset.villagerIds,
+        actionId: preset.actionId,
+        presetId: preset.id,
+        ratio: state.ratio,
+        iconSide: castHasCharacters(preset.cast) ? 'both' : 'left',
+      };
+    }
+    case 'clearPreset':
+      return { ...state, presetId: null };
     case 'setLayout':
       return { ...state, layout: action.layout };
     case 'setPanel':

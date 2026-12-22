@@ -256,7 +256,7 @@ describe('순서: Canva 먼저, 그다음 GPT', () => {
 });
 
 describe('계절 놀이 고르기', () => {
-  it('구도 화면에 계절 놀이 8개가 보이고 고를 수 있다', async () => {
+  it('구도 화면에 계절 놀이 10개가 보이고 고를 수 있다', async () => {
     const user = userEvent.setup();
     renderAt('/create/villagers');
     await screen.findByRole('list', { name: '주민 목록' });
@@ -264,8 +264,30 @@ describe('계절 놀이 고르기', () => {
     await user.click(screen.getByRole('button', { name: '다음' }));
     await user.click(screen.getByRole('button', { name: '다음' }));
     const group = screen.getByRole('group', { name: '계절 놀이' });
-    expect(within(group).getAllByRole('button')).toHaveLength(8);
+    expect(within(group).getAllByRole('button')).toHaveLength(10);
     await user.click(within(group).getByRole('button', { name: '겨울 · 눈사람 만들기' }));
     expect(within(group).getByRole('button', { name: '✓ 겨울 · 눈사람 만들기' })).toHaveAttribute('aria-pressed', 'true');
+  });
+});
+
+describe('완성 장면으로 시작', () => {
+  it('홈에서 풍경 장면을 고르고 PC와 맥 아이콘 자리를 고르면 글에 들어간다', async () => {
+    const user = userEvent.setup();
+    renderAt('/');
+    await user.click(screen.getByRole('button', { name: /봄 · 새벽 강가 벚꽃/ }));
+    expect(screen.getByRole('heading', { name: '어떤 화면 비율로 담을까요?' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'PC' }));
+    await user.click(screen.getByRole('button', { name: '오른쪽(맥)' }));
+    await user.click(screen.getByRole('button', { name: '미리보기' }));
+    expect(screen.getByText(/Keep the right half of the image/)).toBeInTheDocument();
+    expect(screen.getByText(/at dawn just as the sky begins to brighten/)).toBeInTheDocument();
+  });
+
+  it('함께하는 장면은 주민을 골라 둔 채 주민 화면에서 시작한다', async () => {
+    const user = userEvent.setup();
+    renderAt('/');
+    await user.click(screen.getByRole('button', { name: /여름 · 저녁 캠핑장/ }));
+    expect(screen.getByRole('heading', { name: '누가 나올까요?' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: '다음' })).toBeEnabled();
   });
 });
