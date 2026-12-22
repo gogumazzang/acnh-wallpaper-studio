@@ -16,7 +16,7 @@ export type Avatar = {
   name: string;
   /** draft = 초안(변환 전), approved = 승인됨 (변환 기능은 API 연결 후) */
   status: 'draft' | 'approved';
-  /** 사용자가 고른 원본 사진의 임시 미리보기 주소 (이번 단계는 메모리에만 보관) */
+  /** 사용자가 고른 원본 사진의 임시 미리보기 주소 (메모리에만 보관하고 저장하지 않음) */
   photoUrl?: string;
   features: Record<FeatureKey, string>;
   isExample: boolean;
