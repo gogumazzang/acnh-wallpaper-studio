@@ -14,6 +14,7 @@ import {
   type PositionId,
   type RatioId,
   type SceneCategoryId,
+  type SeasonId,
   type SizeId,
   type VillagerModeId,
 } from './options';
@@ -28,6 +29,8 @@ export type SceneDraft = {
   cast: CastId;
   villagerMode: VillagerModeId;
   villagerIds: string[];
+  /** 계절. 고르지 않으면 null */
+  season: SeasonId | null;
   scene: Record<SceneCategoryId, string[]>;
   custom: Partial<Record<SceneCategoryId, string>>;
   actionId: string | null;
@@ -38,7 +41,7 @@ export type SceneDraft = {
   ratio: RatioId;
   /** PC 비율에서 비워 둘 바탕화면 아이콘 자리 */
   iconSide: IconSideId;
-  /** 완성 장면 (PRESETS id). 장소·시간·날씨를 직접 고르면 풀린다 */
+  /** 완성 장면 (PRESETS id). 계절·장소·시간·날씨를 직접 고르면 풀린다 */
   presetId: string | null;
   /** 그림 구성: 한 장 / 4컷 이야기 / 대사창 */
   layout: LayoutId;
@@ -64,6 +67,7 @@ export function initialDraft(): SceneDraft {
     cast: 'both',
     villagerMode: 'multiple',
     villagerIds: [],
+    season: null,
     scene: emptyScene(),
     custom: {},
     actionId: null,
@@ -86,6 +90,7 @@ export function initialDraft(): SceneDraft {
 export type DraftAction =
   | { type: 'setChocoBox'; id: ChocoBoxId }
   | { type: 'setMode'; mode: ModeId }
+  | { type: 'setSeason'; season: SeasonId }
   | { type: 'setCast'; cast: CastId }
   | { type: 'setVillagerMode'; mode: VillagerModeId }
   | { type: 'toggleVillager'; id: string }
@@ -129,6 +134,9 @@ export function draftReducer(state: SceneDraft, action: DraftAction): SceneDraft
   switch (action.type) {
     case 'setMode':
       return { ...state, mode: action.mode };
+    case 'setSeason':
+      // 같은 계절을 다시 누르면 풀린다. 완성 장면에는 이미 계절이 적혀 있어서, 직접 고르면 완성 장면을 푼다
+      return { ...state, season: state.season === action.season ? null : action.season, presetId: null };
     case 'setCast':
       return {
         ...state,
