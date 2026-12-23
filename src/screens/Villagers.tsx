@@ -12,7 +12,9 @@ import {
 } from '../data/villagers';
 import { CASTS, MAX_VILLAGERS, VILLAGER_MODES, castHasAvatar, castHasVillagers } from '../domain/options';
 import { villagerLimit } from '../domain/sceneDraft';
-import { avatarLabel } from './AvatarPicker';
+import { findNoah } from '../data/noah';
+import { avatarLabel, AvatarPicker } from './AvatarPicker';
+import { PlayerPicker } from './PlayerPicker';
 import { useAppState, useDefaultAvatar, useDraft } from '../state/AppState';
 import { Button, Placeholder, Segmented, StatusBanner, StepBar } from '../ui';
 import { VillagerImage } from './VillagerImage';
@@ -116,7 +118,7 @@ export function Villagers({ loader = defaultLoader }: { loader?: () => Promise<V
           <div className="card">
             <span>{cast.hint}</span>
             {withAvatar ? (
-              <AvatarLine name={avatar?.name} hasPhoto={Boolean(avatar?.photoUrl)} />
+              <AvatarChoice />
             ) : (
               <span className="caption">다음 화면에서 장소·시간·날씨를 고르고, 마지막에 화면 비율만 정해요.</span>
             )}
@@ -124,7 +126,7 @@ export function Villagers({ loader = defaultLoader }: { loader?: () => Promise<V
         ) : (
           <>
             <span className="caption">{cast.hint}</span>
-            {withAvatar && <AvatarLine name={avatar?.name} hasPhoto={Boolean(avatar?.photoUrl)} />}
+            {withAvatar && <AvatarChoice />}
             <Segmented
               label="주민 고르는 방식"
               options={VILLAGER_MODES.map((m) => ({ id: m.id, label: m.label }))}
@@ -285,6 +287,24 @@ export function Villagers({ loader = defaultLoader }: { loader?: () => Promise<V
         </Button>
       </div>
     </main>
+  );
+}
+
+/** 주민대표 고르기. 다른 사람이면 저장한 사람과 만들기 링크도 보여 준다 */
+function AvatarChoice() {
+  const { state } = useAppState();
+  const avatar = useDefaultAvatar();
+  return (
+    <div className="stack">
+      <span className="caption">주민대표</span>
+      <PlayerPicker />
+      {!findNoah(state.defaultAvatarId) && (
+        <>
+          {state.avatars.length > 1 && <AvatarPicker />}
+          <AvatarLine name={avatar?.name} hasPhoto={Boolean(avatar?.photoUrl)} />
+        </>
+      )}
+    </div>
   );
 }
 

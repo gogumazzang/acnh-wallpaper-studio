@@ -6,6 +6,7 @@ import { castCount } from '../domain/buildPrompt';
 import { POSES } from '../domain/poses';
 import { CUSTOM } from '../domain/sceneDraft';
 import { getFrameLayout } from '../domain/layout';
+import { SeasonPicker } from './SeasonPicker';
 import { useDefaultAvatar, useDraft } from '../state/AppState';
 import { Button, LinkButton, Pill, Segmented, StepBar } from '../ui';
 
@@ -34,6 +35,12 @@ export function Composition() {
         <h1 className="screen-title">{withChars ? '무엇을 하고, 어디에 둘까요?' : '어떤 화면 비율로 담을까요?'}</h1>
       </header>
       <div className="screen-body">
+        {draft.presetId && (
+          <section className="stack">
+            <span className="caption">계절 · 바꿔도 완성 장면은 그대로예요</span>
+            <SeasonPicker />
+          </section>
+        )}
         {!withChars && <p className="caption" style={{ margin: 0 }}>풍경만 만들기라서 행동·캐릭터 크기·위치·구도는 고르지 않아요. 카메라는 앞 장면 화면에서 골라요.</p>}
         {withChars && (
           <section className="stack">

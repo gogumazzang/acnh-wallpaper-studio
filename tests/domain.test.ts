@@ -7,7 +7,7 @@ import { dialogueBoxes } from '../src/domain/dialogueOverlay';
 import { getConflicts, randomScene } from '../src/domain/compatibility';
 import { getFrameLayout } from '../src/domain/layout';
 import { PRESETS } from '../src/domain/presets';
-import { ACTIONS, RATIOS, SCENE_CATEGORIES, SEASONS, findItem } from '../src/domain/options';
+import { ACTIONS, HOLIDAYS, RATIOS, SCENE_CATEGORIES, SEASONS, findItem } from '../src/domain/options';
 import { CUSTOM, draftReducer, emptyScene, initialDraft, type DraftAction, type SceneDraft } from '../src/domain/sceneDraft';
 
 const apply = (actions: DraftAction[], start: SceneDraft = initialDraft()) => actions.reduce(draftReducer, start);
@@ -581,28 +581,47 @@ describe('계절 고르기 (2026-12-23)', () => {
   const scenery: SceneDraft = { ...initialDraft(), cast: 'scenery', scene: { ...emptyScene(), place: ['plaza'] } };
 
   it('고른 계절이 프롬프트와 요약에 들어가고, 안 고르면 들어가지 않는다', () => {
-    const words = { spring: 'cherry blossom', summer: 'deep-green', autumn: 'maple leaves', winter: 'snow' } as const;
-    for (const s of SEASONS) {
+    const words = {
+      spring: 'cherry blossom', summer: 'deep-green', autumn: 'maple leaves', winter: 'snow',
+      christmas: 'Christmas tree', halloween: "jack-o'-lantern", thanksgiving: 'cornucopia',
+    };
+    for (const s of [...SEASONS, ...HOLIDAYS]) {
       const draft = { ...scenery, season: s.id };
       const text = buildPrompt(draft, { villagers: [] }).fullText;
-      expect(text).toContain(`Season: ${s.id},`);
+      expect(text).toContain(`Season: ${s.base},`);
       expect(text).toContain(words[s.id]);
       expect(koreanSummary(draft, { villagers: [] })).toContain(`풍경만 · ${s.ko} · 광장`);
     }
     expect(buildPrompt(scenery, { villagers: [] }).fullText).not.toContain('Season:');
   });
 
-  it('다시 누르면 풀리고, 완성 장면은 계절을 직접 고르면 풀린다', () => {
+  it('다시 누르면 풀리고, 완성 장면은 계절을 바꿔도 남는다', () => {
     const on = draftReducer(initialDraft(), { type: 'setSeason', season: 'autumn' });
     expect(on.season).toBe('autumn');
     expect(draftReducer(on, { type: 'setSeason', season: 'autumn' }).season).toBeNull();
     const preset = draftReducer(on, { type: 'applyPreset', id: 'winter-night' });
     expect(preset.season).toBeNull();
-    expect(draftReducer(preset, { type: 'setSeason', season: 'spring' }).presetId).toBeNull();
+    expect(draftReducer(preset, { type: 'setSeason', season: 'spring' }).presetId).toBe('winter-night');
+  });
+
+  it('완성 장면은 다른 계절이면 계절을 뺀 글과 맞는 행동으로 바뀌고, 되돌리면 원래대로 돌아온다', () => {
+    const ctx = { villagers: VILLAGERS };
+    for (const p of PRESETS)
+      for (const s of [...SEASONS, ...HOLIDAYS]) {
+        const start = draftReducer(initialDraft(), { type: 'applyPreset', id: p.id });
+        const changed = draftReducer(start, { type: 'setSeason', season: s.id });
+        const { fullText, notes } = buildPrompt(changed, ctx);
+        expect(fullText.includes(p.en)).toBe(s.ko === p.season);
+        expect(fullText.includes(p.any.en)).toBe(s.ko !== p.season);
+        expect(fullText.includes('Season: ')).toBe(s.ko !== p.season);
+        expect(notes.join(' ')).not.toContain('고른 계절은');
+        expect(draftReducer(changed, { type: 'setSeason', season: s.id })).toEqual(start);
+      }
+    for (const p of PRESETS) expect(p.any.en).not.toMatch(/spring|summer|autumn|winter|blossom|maple|ginkgo|snow/i);
   });
 
   it('랜덤 조합은 고른 계절과 부딪히지 않고 계절을 그대로 둔다', () => {
-    for (const s of SEASONS)
+    for (const s of [...SEASONS, ...HOLIDAYS])
       for (let seed = 1; seed <= 50; seed++) expect(getConflicts(randomScene(seeded(seed), s.id), s.id)).toEqual([]);
     expect(getConflicts({ ...emptyScene(), weather: ['snow'] }, 'summer')).toHaveLength(1);
     expect(getConflicts({ ...emptyScene(), weather: ['snow'] })).toEqual([]);
@@ -616,5 +635,14 @@ describe('계절 고르기 (2026-12-23)', () => {
     expect(notes('hanami')).toContain('고른 계절은 겨울인데');
     expect(notes('snowman')).not.toContain('고른 계절은');
     expect(notes('campfire')).not.toContain('고른 계절은');
+  });
+
+  it('특별한 날은 그날이 들어 있는 계절로 날씨와 놀이를 맞춰 본다', () => {
+    const notes = (actionId: string) =>
+      buildPrompt({ ...initialDraft(), cast: 'villagers', villagerIds: ['cbr05'], season: 'christmas', actionId }, { villagers: VILLAGERS }).notes.join(' ');
+    expect(notes('wreath')).not.toContain('고른 계절은');
+    expect(notes('hanami')).toContain('고른 계절은 크리스마스인데');
+    expect(getConflicts({ ...emptyScene(), weather: ['snow'] }, 'christmas')).toEqual([]);
+    expect(getConflicts({ ...emptyScene(), weather: ['snow'] }, 'halloween')).toHaveLength(1);
   });
 });
