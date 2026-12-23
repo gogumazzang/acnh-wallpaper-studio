@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { EXAMPLE_AVATAR } from '../src/data/samples';
 import { POSES } from '../src/domain/poses';
 import { PERSONALITY_KO, SPECIES_KO, VILLAGERS, findVillager } from '../src/data/villagers';
-import { buildPrompt } from '../src/domain/buildPrompt';
+import { buildPrompt, koreanSummary } from '../src/domain/buildPrompt';
 import { dialogueBoxes } from '../src/domain/dialogueOverlay';
 import { getConflicts, randomScene } from '../src/domain/compatibility';
 import { getFrameLayout } from '../src/domain/layout';
 import { PRESETS } from '../src/domain/presets';
-import { ACTIONS, RATIOS, SCENE_CATEGORIES, findItem } from '../src/domain/options';
+import { ACTIONS, RATIOS, SCENE_CATEGORIES, SEASONS, findItem } from '../src/domain/options';
 import { CUSTOM, draftReducer, emptyScene, initialDraft, type DraftAction, type SceneDraft } from '../src/domain/sceneDraft';
 
 const apply = (actions: DraftAction[], start: SceneDraft = initialDraft()) => actions.reduce(draftReducer, start);
@@ -574,5 +574,47 @@ describe('완성 장면', () => {
     const p: DraftAction = { type: 'applyPreset', id: 'winter-night' };
     expect(apply([p, { type: 'toggleSceneItem', category: 'place', itemId: 'beach' }]).presetId).toBeNull();
     expect(apply([p, { type: 'toggleSceneItem', category: 'props', itemId: 'bench' }]).presetId).toBe('winter-night');
+  });
+});
+
+describe('계절 고르기 (2026-12-23)', () => {
+  const scenery: SceneDraft = { ...initialDraft(), cast: 'scenery', scene: { ...emptyScene(), place: ['plaza'] } };
+
+  it('고른 계절이 프롬프트와 요약에 들어가고, 안 고르면 들어가지 않는다', () => {
+    const words = { spring: 'cherry blossom', summer: 'deep-green', autumn: 'maple leaves', winter: 'snow' } as const;
+    for (const s of SEASONS) {
+      const draft = { ...scenery, season: s.id };
+      const text = buildPrompt(draft, { villagers: [] }).fullText;
+      expect(text).toContain(`Season: ${s.id},`);
+      expect(text).toContain(words[s.id]);
+      expect(koreanSummary(draft, { villagers: [] })).toContain(`풍경만 · ${s.ko} · 광장`);
+    }
+    expect(buildPrompt(scenery, { villagers: [] }).fullText).not.toContain('Season:');
+  });
+
+  it('다시 누르면 풀리고, 완성 장면은 계절을 직접 고르면 풀린다', () => {
+    const on = draftReducer(initialDraft(), { type: 'setSeason', season: 'autumn' });
+    expect(on.season).toBe('autumn');
+    expect(draftReducer(on, { type: 'setSeason', season: 'autumn' }).season).toBeNull();
+    const preset = draftReducer(on, { type: 'applyPreset', id: 'winter-night' });
+    expect(preset.season).toBeNull();
+    expect(draftReducer(preset, { type: 'setSeason', season: 'spring' }).presetId).toBeNull();
+  });
+
+  it('랜덤 조합은 고른 계절과 부딪히지 않고 계절을 그대로 둔다', () => {
+    for (const s of SEASONS)
+      for (let seed = 1; seed <= 50; seed++) expect(getConflicts(randomScene(seeded(seed), s.id), s.id)).toEqual([]);
+    expect(getConflicts({ ...emptyScene(), weather: ['snow'] }, 'summer')).toHaveLength(1);
+    expect(getConflicts({ ...emptyScene(), weather: ['snow'] })).toEqual([]);
+    const draft = draftReducer({ ...scenery, season: 'winter' }, { type: 'applyRandomScene', scene: randomScene(seeded(1), 'winter') });
+    expect(draft.season).toBe('winter');
+  });
+
+  it('계절과 계절 놀이가 다르면 알려 주고, 계절이 없는 놀이는 알리지 않는다', () => {
+    const notes = (actionId: string) =>
+      buildPrompt({ ...initialDraft(), cast: 'villagers', villagerIds: ['cbr05'], season: 'winter', actionId }, { villagers: VILLAGERS }).notes.join(' ');
+    expect(notes('hanami')).toContain('고른 계절은 겨울인데');
+    expect(notes('snowman')).not.toContain('고른 계절은');
+    expect(notes('campfire')).not.toContain('고른 계절은');
   });
 });

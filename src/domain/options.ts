@@ -22,6 +22,19 @@ export const MODES = [
 ] as const;
 export type ModeId = (typeof MODES)[number]['id'];
 
+/**
+ * 계절 (2026-12-23 사용자 요청). 장소·시간·날씨와 따로, 장면 화면 맨 위에서 고른다.
+ * 어떤 장소에도 붙일 수 있게 나무·풀·땅만 적고, 시간·날씨와 부딪히는 햇빛·하늘 색은 적지 않는다.
+ */
+export const SEASONS = [
+  { id: 'spring', ko: '봄', en: 'spring, with round cherry blossom trees in full pink bloom, fresh light-green grass and a few pink petals drifting through the air' },
+  { id: 'summer', ko: '여름', en: 'summer, with lush deep-green leafy trees and bright green grass' },
+  { id: 'autumn', ko: '가을', en: 'autumn, with trees full of red and orange maple leaves, warm yellowish-brown grass and a few fallen maple leaves on the ground' },
+  { id: 'winter', ko: '겨울', en: 'winter, with snow covering the ground and the trees' },
+] as const;
+export type SeasonId = (typeof SEASONS)[number]['id'];
+export const findSeason = (id: SeasonId | null) => SEASONS.find((s) => s.id === id);
+
 export const SCENE_CATEGORIES: SceneCategory[] = [
   {
     id: 'place',
@@ -184,8 +197,9 @@ export const BASE_ACTIONS: OptionItem[] = [
  * - 물놀이: 주민 옷을 바꾸지 않도록 수영복·잠수복 대신 얕은 물가에서 첨벙
  */
 /** groupEn = 2명 이상일 때만 붙이는 문장. 1명일 때 넣으면 AI가 없는 주민을 지어냄 (2026-12-14 확인) */
+/** anySeason = 글에 계절이 없어서 다른 계절과 함께 골라도 되는 행동 */
 /** posesEn = 인원에 따라 달라지는 '같이 하는 자세' (2명 / 3명 이상). 1명이면 넣지 않는다 */
-export const SEASON_ACTIONS: (OptionItem & { season: string; groupEn?: string; posesEn?: { two: string; many: string } })[] = [
+export const SEASON_ACTIONS: (OptionItem & { season: string; anySeason?: boolean; groupEn?: string; posesEn?: { two: string; many: string } })[] = [
   {
     id: 'hanami',
     season: '봄',
@@ -208,6 +222,7 @@ export const SEASON_ACTIONS: (OptionItem & { season: string; groupEn?: string; p
   {
     id: 'campfire',
     season: '여름',
+    anySeason: true,
     ko: '캠핑장 모닥불',
     en: 'sitting on one low wooden log at a campsite and holding a simple mug of cocoa with both hands in front of the chest. A small, low campfire burns on the ground in front and a little to the side, with clear empty grass between the fire and the log, so the flames do not overlap anyone',
     posesEn: {
@@ -263,12 +278,14 @@ export const SEASON_ACTIONS: (OptionItem & { season: string; groupEn?: string; p
   {
     id: 'valentinemake',
     season: '발렌타인',
+    anySeason: true,
     ko: '초콜릿 만들기',
     en: 'making Valentine\'s chocolates in a cozy home kitchen: standing at a wooden counter, carefully pouring melted chocolate into a heart-shaped mold, a whisk and a bowl of melted chocolate nearby. On the counter sits one finished {BOX}. Small paper hearts and pink tulips as decoration',
   },
   {
     id: 'valentineletter',
     season: '발렌타인',
+    anySeason: true,
     ko: '초콜릿 묻은 손으로 편지 쓰기',
     en: 'having just finished making Valentine\'s chocolates, now sitting at a small wooden desk under warm lamp light writing a Valentine letter, with little smudges of melted chocolate on the paws or hands, holding a pencil over a completely blank cream-colored letter paper with a red ribbon across one corner (no writing on it). Next to the letter sits the finished {BOX}, and a small bowl of leftover chocolate. A gentle, happy, slightly shy expression',
   },

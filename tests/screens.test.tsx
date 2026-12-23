@@ -291,3 +291,19 @@ describe('완성 장면으로 시작', () => {
     expect(await screen.findByRole('button', { name: '다음' })).toBeEnabled();
   });
 });
+
+describe('계절 고르기', () => {
+  it('장면 화면 맨 위에서 계절을 고르면 미리보기 글에 들어간다', async () => {
+    const user = userEvent.setup();
+    renderAt('/create/villagers');
+    await user.click(screen.getByRole('radio', { name: '풍경만' }));
+    await user.click(screen.getByRole('button', { name: '다음' }));
+    const group = screen.getByRole('group', { name: '계절' });
+    expect(within(group).getAllByRole('button').map((b) => b.textContent)).toEqual(['봄', '여름', '가을', '겨울']);
+    await user.click(within(group).getByRole('button', { name: '가을' }));
+    expect(within(group).getByRole('button', { name: '✓ 가을' })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(screen.getByRole('button', { name: '다음' }));
+    await user.click(screen.getByRole('button', { name: '미리보기' }));
+    expect(screen.getByText(/Season: autumn/)).toBeInTheDocument();
+  });
+});

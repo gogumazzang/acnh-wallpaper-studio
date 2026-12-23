@@ -1,9 +1,9 @@
-import { SCENE_CATEGORIES, type SceneCategoryId } from './options';
+import { SCENE_CATEGORIES, type SceneCategoryId, type SeasonId } from './options';
 import { CUSTOM } from './sceneDraft';
 
 type Scene = Record<SceneCategoryId, string[]>;
 
-type Rule = { test: (s: Scene) => boolean; message: string };
+type Rule = { test: (s: Scene, season: SeasonId | null) => boolean; message: string };
 
 const has = (s: Scene, cat: SceneCategoryId, id: string) => s[cat].includes(id);
 const oneOf = (s: Scene, cat: SceneCategoryId, ids: string[]) => s[cat].some((i) => ids.includes(i));
@@ -13,6 +13,14 @@ const SEA_PLACES = ['beach', 'sea', 'cliff', 'pier', 'island'];
 
 /** 어울리지 않는 조합 규칙. test가 true면 충돌. */
 const RULES: Rule[] = [
+  {
+    test: (s, season) => has(s, 'weather', 'snow') && season !== null && season !== 'winter',
+    message: '눈 내리는 날씨는 겨울과 어울려요.',
+  },
+  {
+    test: (s, season) => has(s, 'mood', 'summer') && season !== null && season !== 'summer',
+    message: '여름휴가 분위기는 여름과 어울려요.',
+  },
   {
     test: (s) => has(s, 'weather', 'stars') && s.time.length > 0 && !oneOf(s, 'time', NIGHTISH),
     message: '별밤은 밤이나 저녁과 어울려요.',
@@ -35,8 +43,8 @@ const RULES: Rule[] = [
   },
 ];
 
-export function getConflicts(scene: Scene): string[] {
-  return RULES.filter((r) => r.test(scene)).map((r) => r.message);
+export function getConflicts(scene: Scene, season: SeasonId | null = null): string[] {
+  return RULES.filter((r) => r.test(scene, season)).map((r) => r.message);
 }
 
 /** 0 이상 1 미만의 난수를 주는 함수 (테스트에서 고정 가능) */
@@ -46,8 +54,8 @@ function pick<T>(arr: readonly T[], rng: Rng): T {
   return arr[Math.floor(rng() * arr.length)];
 }
 
-/** 어울리는 조합으로 장면을 랜덤 생성한다. 직접 입력 항목은 고르지 않는다. */
-export function randomScene(rng: Rng = Math.random): Scene {
+/** 어울리는 조합으로 장면을 랜덤 생성한다. 직접 입력 항목은 고르지 않고, 고른 계절은 바꾸지 않는다. */
+export function randomScene(rng: Rng = Math.random, season: SeasonId | null = null): Scene {
   for (let attempt = 0; attempt < 100; attempt++) {
     const scene = {} as Scene;
     for (const cat of SCENE_CATEGORIES) {
@@ -61,7 +69,7 @@ export function randomScene(rng: Rng = Math.random): Scene {
         scene[cat.id] = [pick(cat.items, rng).id];
       }
     }
-    if (getConflicts(scene).length === 0) return scene;
+    if (getConflicts(scene, season).length === 0) return scene;
   }
   // 이론상 도달하지 않지만, 안전한 기본 조합을 돌려준다.
   return { place: ['beach'], time: ['sunset'], weather: ['clear'], mood: ['peaceful'], camera: ['horizon'], props: ['shells'] };

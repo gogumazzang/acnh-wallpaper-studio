@@ -19,6 +19,7 @@ import {
   castHasCharacters,
   castHasVillagers,
   findItem,
+  findSeason,
   type SceneCategoryId,
 } from './options';
 import { findPose } from './poses';
@@ -223,11 +224,16 @@ export function buildPrompt(input: SceneDraft, ctx: PromptContext): PromptBuild 
   const sceneParts: string[] = [];
   const preset = findPreset(draft.presetId);
   if (preset) sceneParts.push(`${preset.en}.`);
+  const season = findSeason(draft.season);
+  if (season) sceneParts.push(`Season: ${season.en}.`);
   const setting = [place.join(''), time.join('')].filter(Boolean).join(' ');
   if (setting) sceneParts.push(`${setting.charAt(0).toUpperCase()}${setting.slice(1)}.`);
   if (weather.length) sceneParts.push(`Weather: ${weather.join('')}.`);
   if (mood.length) sceneParts.push(`Mood: ${mood.join('')}.`);
   if (props.length) sceneParts.push(`Props: ${joinList(props)}, each keeping its original shape and structure without extra details.`);
+  const play = withChars ? SEASON_ACTIONS.find((a) => a.id === draft.actionId) : undefined;
+  if (season && play && !play.anySeason && play.season !== season.ko)
+    notes.push(`고른 계절은 ${season.ko}인데 "${play.ko}"은(는) ${play.season} 놀이예요. 그림이 섞일 수 있으니 하나를 바꿔 주세요.`);
   blocks.push({ key: 'scene', label: '장면', text: sceneParts.length ? sceneParts.join(' ') : 'No scene options selected yet.' });
 
   // 4. 상호작용 · 구도 (풍경만이면 캐릭터 문장을 넣지 않는다)
@@ -281,10 +287,9 @@ export function buildPrompt(input: SceneDraft, ctx: PromptContext): PromptBuild 
     notes.push('상장은 글자 없는 빈 종이로 그려져요. AI는 한글을 깨뜨려서, 실제 상장 그림은 만든 뒤에 그 자리에 겹쳐 붙여요.');
   } else if (withChars) {
     const castCount = (avatar ? 1 : 0) + chosen.length;
-    const season = SEASON_ACTIONS.find((a) => a.id === draft.actionId);
     if (draft.actionId && VALENTINE_ACTIONS.includes(draft.actionId))
       notes.push('편지지는 글자 없이 그려져요. AI는 한글을 깨뜨려서, 편지 글은 필요하면 나중에 겹쳐 넣어요.');
-    if (season?.groupEn && castCount < 3)
+    if (play?.groupEn && castCount < 3)
       notes.push('고른 인원만 나와요. 더 북적이게 하고 싶으면 여러 주민에서 3명을 골라도 돼요(선택). 주민대표와 둘이 나오려면 "함께"를 고르세요.');
     if (draft.actionId) {
       const act =
@@ -294,9 +299,9 @@ export function buildPrompt(input: SceneDraft, ctx: PromptContext): PromptBuild 
       if (act) compParts.push(`${act.charAt(0).toUpperCase()}${act.slice(1)}${pose ? '' : ', with natural poses'}.`);
       if (pose?.solo && castCount > 1) compParts.push('Everyone does the same, side by side, each with their own.');
       if (pose?.pair && castCount > 2) compParts.push('Everyone else stays close beside the two, watching with a smile.');
-      if (season?.groupEn && castCount >= 2) compParts.push(`${season.groupEn}.`);
-      if (season?.posesEn && castCount >= 2) compParts.push(`${castCount === 2 ? season.posesEn.two : season.posesEn.many}.`);
-      if (season || pose)
+      if (play?.groupEn && castCount >= 2) compParts.push(`${play.groupEn}.`);
+      if (play?.posesEn && castCount >= 2) compParts.push(`${castCount === 2 ? play.posesEn.two : play.posesEn.many}.`);
+      if (play || pose)
         compParts.push(
           castCount === 1
             ? 'Only this one character appears; no other animals, villagers or people.'
@@ -350,6 +355,8 @@ export function koreanSummary(draft: SceneDraft, ctx: PromptContext): string {
   parts.push(castHasCharacters(draft.cast) ? who.join(' + ') || CASTS.find((c) => c.id === draft.cast)!.label : '풍경만');
   const preset = findPreset(draft.presetId);
   if (preset) parts.push(`${preset.season} ${preset.ko}`);
+  const season = findSeason(draft.season);
+  if (season) parts.push(season.ko);
   for (const cat of SCENE_CATEGORIES) {
     const items = effectiveSceneItems(draft, cat.id).map((id) =>
       id === CUSTOM ? (draft.custom[cat.id] ?? '').trim() : findItem(cat.id, id)?.ko ?? id,
