@@ -52,7 +52,8 @@ describe('화면 이동', () => {
     expect(screen.getByText('아직 저장한 월페이퍼가 없어요')).toBeInTheDocument();
     await user.click(screen.getByRole('link', { name: '주민대표' }));
     expect(screen.getByRole('heading', { name: '주민대표' })).toBeInTheDocument();
-    // 처음에는 주민대표가 없어서 변환 버튼 대신 시작 안내가 보인다
+    await user.click(screen.getByRole('button', { name: '다른 사람' }));
+    // 다른 사람은 아직 없어서 변환 버튼 대신 시작 안내가 보인다
     expect(screen.getByRole('button', { name: '사진 없이 특징만 입력하기' })).toBeInTheDocument();
   });
 });
@@ -197,6 +198,7 @@ describe('주민대표 없이 만들기', () => {
   it('처음에는 예시 주민대표가 없고, 함께를 골라도 주민만으로 다음 단계에 갈 수 있다', async () => {
     const user = userEvent.setup();
     renderAt('/avatars');
+    await user.click(screen.getByRole('button', { name: '다른 사람' }));
     expect(screen.getByText('아직 주민대표가 없어요. 사진 1장으로 시작해요.')).toBeInTheDocument();
     expect(screen.queryByText(/예시/)).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '사진 없이 특징만 입력하기' }));
@@ -211,6 +213,7 @@ describe('주민대표 사진', () => {
     const create = vi.fn(() => 'blob:photo');
     Object.assign(URL, { createObjectURL: create, revokeObjectURL: vi.fn() });
     renderAt('/create/villagers');
+    await user.click(screen.getByRole('button', { name: '다른 사람' }));
     await user.click(screen.getByRole('link', { name: '주민대표 사진 올리기' }));
     expect(screen.getByRole('heading', { name: '주민대표' })).toBeInTheDocument();
     const file = new File(['x'], 'me.png', { type: 'image/png' });
@@ -302,8 +305,53 @@ describe('계절 고르기', () => {
     expect(within(group).getAllByRole('button').map((b) => b.textContent)).toEqual(['봄', '여름', '가을', '겨울']);
     await user.click(within(group).getByRole('button', { name: '가을' }));
     expect(within(group).getByRole('button', { name: '✓ 가을' })).toHaveAttribute('aria-pressed', 'true');
+    // 특별한 날을 고르면 계절 대신 그날이 골라진다
+    const days = screen.getByRole('group', { name: '특별한 날' });
+    expect(within(days).getAllByRole('button').map((b) => b.textContent)).toEqual(['크리스마스', '할로윈', '추수감사절']);
+    await user.click(within(days).getByRole('button', { name: '크리스마스' }));
+    expect(within(group).getByRole('button', { name: '가을' })).toHaveAttribute('aria-pressed', 'false');
     await user.click(screen.getByRole('button', { name: '다음' }));
     await user.click(screen.getByRole('button', { name: '미리보기' }));
-    expect(screen.getByText(/Season: autumn/)).toBeInTheDocument();
+    expect(screen.getByText(/Season: winter.*It is Christmas/)).toBeInTheDocument();
+  });
+});
+
+describe('기본 주민대표', () => {
+  it('여자 노아가 먼저 골라져 있고, 남자 노아를 고르면 글에 들어가고, 다시 열어도 남는다', async () => {
+    const user = userEvent.setup();
+    const first = renderAt('/create/villagers');
+    await user.click(screen.getByRole('radio', { name: '주민대표만' }));
+    const group = screen.getByRole('group', { name: '주민대표' });
+    expect(within(group).getAllByRole('button').map((b) => b.textContent)).toEqual(['✓ 여자 노아', '남자 노아', '다른 사람']);
+    await user.click(within(group).getByRole('button', { name: '남자 노아' }));
+    await user.click(screen.getByRole('button', { name: '다음' }));
+    await user.click(screen.getByRole('button', { name: '다음' }));
+    await user.click(screen.getByRole('button', { name: '미리보기' }));
+    expect(screen.getByText(/The player character, Noah \(the boy version\)/)).toBeInTheDocument();
+    first.unmount();
+    renderAt('/avatars');
+    expect(screen.getByRole('button', { name: '✓ 남자 노아' })).toBeInTheDocument();
+  });
+
+  it('다른 사람을 고르고 아직 만들지 않았으면 주민대표만으로는 넘어갈 수 없다', async () => {
+    const user = userEvent.setup();
+    renderAt('/create/villagers');
+    await user.click(screen.getByRole('radio', { name: '주민대표만' }));
+    expect(screen.getByRole('button', { name: '다음' })).toBeEnabled();
+    await user.click(screen.getByRole('button', { name: '다른 사람' }));
+    expect(screen.getByRole('button', { name: '다음' })).toBeDisabled();
+  });
+});
+
+describe('완성 장면의 계절 바꾸기', () => {
+  it('풍경 완성 장면에서 크리스마스를 골라도 장면이 그대로 남는다', async () => {
+    const user = userEvent.setup();
+    renderAt('/');
+    await user.click(screen.getByRole('button', { name: /봄 · 새벽 강가 벚꽃/ }));
+    expect(screen.getByRole('button', { name: '✓ 봄' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '크리스마스' }));
+    await user.click(screen.getByRole('button', { name: '미리보기' }));
+    expect(screen.getByText(/small wooden bridge over the river.*It is Christmas/)).toBeInTheDocument();
+    expect(screen.queryByText(/cherry blossom/)).not.toBeInTheDocument();
   });
 });

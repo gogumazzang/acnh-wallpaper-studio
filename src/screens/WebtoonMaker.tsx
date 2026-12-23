@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { findVillager, VILLAGERS } from '../data/villagers';
 import { buildWebtoonPrompt, WEBTOONS, type WebtoonId } from '../domain/webtoons';
-import { useDefaultAvatar } from '../state/AppState';
+import { useAppState, useDefaultAvatar } from '../state/AppState';
 import { Button, LinkButton, Segmented, TabBar } from '../ui';
+import { findNoah } from '../data/noah';
 import { AvatarPicker } from './AvatarPicker';
+import { PlayerPicker } from './PlayerPicker';
 import { copyText } from './copyText';
 
 const STITCHES = 'cbr05';
@@ -12,6 +14,8 @@ const VILLAGERS_BY_NAME = [...VILLAGERS].sort((a, b) => a.nameKo.localeCompare(b
 /** 글자 없는 웹툰: 컷마다 그림 만드는 글을 복사한다 */
 export function WebtoonMaker() {
   const avatar = useDefaultAvatar();
+  const { state } = useAppState();
+  const isNoah = Boolean(findNoah(state.defaultAvatarId));
   const [webtoonId, setWebtoonId] = useState<WebtoonId>('birthday');
   const [cutId, setCutId] = useState<string | null>(null);
   const [villagerId, setVillagerId] = useState(STITCHES);
@@ -51,10 +55,15 @@ export function WebtoonMaker() {
 
         <section className="card stack" aria-label="나오는 캐릭터">
           <span className="caption">주인공 (주민대표)</span>
-          {avatar ? <AvatarPicker /> : <span className="body-sm">아직 주민대표가 없어요. 특징을 적어 두면 글에 함께 들어가요.</span>}
-          <LinkButton to="/avatars" variant="back">
-            {avatar ? '주민대표 추가하거나 고치기' : '주민대표 만들기'}
-          </LinkButton>
+          <PlayerPicker />
+          {!isNoah && (
+            <>
+              {avatar ? <AvatarPicker /> : <span className="body-sm">아직 만든 사람이 없어요. 특징을 적어 두면 글에 함께 들어가요.</span>}
+              <LinkButton to="/avatars" variant="back">
+                {avatar ? '주민대표 추가하거나 고치기' : '주민대표 만들기'}
+              </LinkButton>
+            </>
+          )}
           <label className="feature-row">
             <span>주민</span>
             <select className="webtoon-select" value={villager.id} onChange={(e) => setVillagerId(e.target.value)}>

@@ -92,7 +92,7 @@ function playerText(avatar?: Avatar): string {
     ? FEATURE_KEYS.filter((k) => avatar.features[k.id].trim() !== '').map((k) => `${k.en}: "${avatar.features[k.id].trim()}"`)
     : [];
   return [
-    'The player character: match the attached player character reference image exactly.',
+    `The player character${avatar?.refName ? `, ${avatar.refName}` : ''}: match the attached player character reference image exactly.`,
     ...(features.length ? [`Keep these features exactly: ${features.join('; ')}.`] : []),
     'Do not beautify, enlarge the eyes, or add or remove any feature.',
   ].join(' ');

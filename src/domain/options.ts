@@ -26,14 +26,46 @@ export type ModeId = (typeof MODES)[number]['id'];
  * 계절 (2026-12-23 사용자 요청). 장소·시간·날씨와 따로, 장면 화면 맨 위에서 고른다.
  * 어떤 장소에도 붙일 수 있게 나무·풀·땅만 적고, 시간·날씨와 부딪히는 햇빛·하늘 색은 적지 않는다.
  */
-export const SEASONS = [
-  { id: 'spring', ko: '봄', en: 'spring, with round cherry blossom trees in full pink bloom, fresh light-green grass and a few pink petals drifting through the air' },
-  { id: 'summer', ko: '여름', en: 'summer, with lush deep-green leafy trees and bright green grass' },
-  { id: 'autumn', ko: '가을', en: 'autumn, with trees full of red and orange maple leaves, warm yellowish-brown grass and a few fallen maple leaves on the ground' },
-  { id: 'winter', ko: '겨울', en: 'winter, with snow covering the ground and the trees' },
-] as const;
-export type SeasonId = (typeof SEASONS)[number]['id'];
-export const findSeason = (id: SeasonId | null) => SEASONS.find((s) => s.id === id);
+export type SeasonId = 'spring' | 'summer' | 'autumn' | 'winter' | 'christmas' | 'halloween' | 'thanksgiving';
+/** base = 특별한 날이 들어 있는 계절. 날씨·계절 놀이와 맞는지 볼 때 쓴다 */
+export type Season = OptionItem & { id: SeasonId; base: 'spring' | 'summer' | 'autumn' | 'winter' };
+
+const AUTUMN = 'autumn, with trees full of red and orange maple leaves, warm yellowish-brown grass and a few fallen maple leaves on the ground';
+const WINTER = 'winter, with snow covering the ground and the trees';
+
+export const SEASONS: Season[] = [
+  { id: 'spring', base: 'spring', ko: '봄', en: 'spring, with round cherry blossom trees in full pink bloom, fresh light-green grass and a few pink petals drifting through the air' },
+  { id: 'summer', base: 'summer', ko: '여름', en: 'summer, with lush deep-green leafy trees and bright green grass' },
+  { id: 'autumn', base: 'autumn', ko: '가을', en: AUTUMN },
+  { id: 'winter', base: 'winter', ko: '겨울', en: WINTER },
+];
+
+/**
+ * 특별한 날 (2026-12-23 사용자 요청). 계절 대신 고르며, 그날의 게임 속 소품이 함께 들어간다.
+ * 소품 모양은 게임 속 가구 그림을 보고 적었다: 크리스마스 = 사용자가 준 트리·선물 더미 그림,
+ * 할로윈 = Spooky Series, 추수감사절 = Turkey Day Series (Nookipedia). 칠면조 요리는 넣지 않는다.
+ */
+export const HOLIDAYS: Season[] = [
+  {
+    id: 'christmas',
+    base: 'winter',
+    ko: '크리스마스',
+    en: `${WINTER}. It is Christmas. Christmas decorations, each exactly in its in-game shape: a full green Christmas tree standing in a square dark-brown wooden planter box, with a gold star on top, a yellow-gold tinsel garland wound around it, red, blue and gold ball ornaments, a gold bell with a red bow and a small candy cane; and next to it a pile of presents: red, green and white boxes with ribbon bows and one green cloth sack tied with a red ribbon, with no writing on them`,
+  },
+  {
+    id: 'halloween',
+    base: 'autumn',
+    ko: '할로윈',
+    en: `${AUTUMN}. It is Halloween. Halloween decorations, each exactly in its in-game shape: a tower of three stacked round pumpkins with friendly carved jack-o'-lantern faces; a big and a small jack-o'-lantern beside a rectangular hay bale; and a small bare dark-brown tree with little jack-o'-lanterns hanging from its branches. Cute and cheerful, not scary`,
+  },
+  {
+    id: 'thanksgiving',
+    base: 'autumn',
+    ko: '추수감사절',
+    en: `${AUTUMN}. It is Thanksgiving. Harvest decorations, each exactly in its in-game shape: a dark-brown wooden table with a cream table runner; on the table a woven horn-shaped cornucopia basket with a pumpkin, corn, grapes and apples spilling out; and beside the table a standing bundle of golden wheat tied with an orange ribbon bow. No roast turkey anywhere`,
+  },
+];
+export const findSeason = (id: SeasonId | null) => [...SEASONS, ...HOLIDAYS].find((s) => s.id === id);
 
 export const SCENE_CATEGORIES: SceneCategory[] = [
   {

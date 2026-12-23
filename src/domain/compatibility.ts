@@ -1,8 +1,9 @@
-import { SCENE_CATEGORIES, type SceneCategoryId, type SeasonId } from './options';
+import { SCENE_CATEGORIES, findSeason, type SceneCategoryId, type SeasonId } from './options';
 import { CUSTOM } from './sceneDraft';
 
 type Scene = Record<SceneCategoryId, string[]>;
 
+/** season = 고른 계절. 특별한 날이면 그날이 들어 있는 계절 */
 type Rule = { test: (s: Scene, season: SeasonId | null) => boolean; message: string };
 
 const has = (s: Scene, cat: SceneCategoryId, id: string) => s[cat].includes(id);
@@ -44,7 +45,8 @@ const RULES: Rule[] = [
 ];
 
 export function getConflicts(scene: Scene, season: SeasonId | null = null): string[] {
-  return RULES.filter((r) => r.test(scene, season)).map((r) => r.message);
+  const base = findSeason(season)?.base ?? null;
+  return RULES.filter((r) => r.test(scene, base)).map((r) => r.message);
 }
 
 /** 0 이상 1 미만의 난수를 주는 함수 (테스트에서 고정 가능) */

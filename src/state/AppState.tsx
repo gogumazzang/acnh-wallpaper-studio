@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, useState, type Dispatch, type ReactNode } from 'react';
+import { findNoah } from '../data/noah';
 import { emptyFeatures, type Avatar, type FeatureKey } from '../data/samples';
 import { draftReducer, initialDraft, type DraftAction, type SceneDraft } from '../domain/sceneDraft';
 import { loadAvatars, loadDefaultAvatarId, saveAvatars } from './avatarStorage';
@@ -9,7 +10,9 @@ import { loadAvatars, loadDefaultAvatarId, saveAvatars } from './avatarStorage';
  */
 export type AppState = {
   draft: SceneDraft;
+  /** 사용자가 만든 주민대표. 기본 주민대표(NOAHS)는 들어 있지 않다 */
   avatars: Avatar[];
+  /** 기본 주민대표나 avatars의 id. null = 다른 사람을 골랐지만 아직 만들지 않음 */
   defaultAvatarId: string | null;
   favorites: string[];
 };
@@ -22,7 +25,7 @@ export type AppAction =
   | { type: 'setFeatures'; avatarId: string; features: Record<FeatureKey, string> }
   | { type: 'removeAvatar'; avatarId: string }
   | { type: 'setAvatarPhoto'; avatarId: string; photoUrl: string }
-  | { type: 'setDefaultAvatar'; avatarId: string }
+  | { type: 'setDefaultAvatar'; avatarId: string | null }
   | { type: 'toggleFavorite'; villagerId: string };
 
 export function initialAppState(): AppState {
@@ -107,5 +110,5 @@ export function useDraft() {
 
 export function useDefaultAvatar(): Avatar | undefined {
   const { state } = useAppState();
-  return state.avatars.find((a) => a.id === state.defaultAvatarId);
+  return findNoah(state.defaultAvatarId) ?? state.avatars.find((a) => a.id === state.defaultAvatarId);
 }

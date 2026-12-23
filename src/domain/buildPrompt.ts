@@ -62,8 +62,9 @@ function avatarText(avatar: Avatar): string {
   const filled = FEATURE_KEYS.filter((k) => avatar.features[k.id].trim() !== '').map(
     (k) => `${k.en}: "${avatar.features[k.id].trim()}"`,
   );
-  const ref =
-    avatar.status === 'approved'
+  const ref = avatar.refName
+    ? `${avatar.refName}, exactly as in the reference image of ${avatar.refName}`
+    : avatar.status === 'approved'
       ? 'exactly as in the approved player character reference image'
       : 'based on the player character reference image';
   const feats = filled.length ? ` Keep these features exactly — ${filled.join('; ')}.` : '';
@@ -192,7 +193,8 @@ export function buildPrompt(input: SceneDraft, ctx: PromptContext): PromptBuild 
   const avatar = castHasAvatar(draft.cast) ? ctx.avatar : undefined;
   if (avatar) {
     charParts.push(avatarText(avatar));
-    if (avatar.status !== 'approved') notes.push('주민대표 참조 이미지가 아직 없어요. 프롬프트를 붙일 때 캐릭터 사진도 함께 붙여 주세요.');
+    if (avatar.refName) notes.push(`프롬프트에는 ${avatar.name}의 이름만 들어가요. 다른 곳에 붙일 때는 ${avatar.name} 사진도 함께 붙여 주세요.`);
+    else if (avatar.status !== 'approved') notes.push('주민대표 참조 이미지가 아직 없어요. 프롬프트를 붙일 때 캐릭터 사진도 함께 붙여 주세요.');
     if (avatar.isExample) notes.push('주민대표 특징은 예시 값이에요.');
   }
   const chosen = castHasVillagers(draft.cast) ? pickVillagers(draft, ctx) : [];
@@ -223,16 +225,18 @@ export function buildPrompt(input: SceneDraft, ctx: PromptContext): PromptBuild 
   const props = sceneWords(draft, 'props');
   const sceneParts: string[] = [];
   const preset = findPreset(draft.presetId);
-  if (preset) sceneParts.push(`${preset.en}.`);
   const season = findSeason(draft.season);
-  if (season) sceneParts.push(`Season: ${season.en}.`);
+  // 완성 장면에는 원래 계절이 적혀 있으므로, 다른 계절을 고르면 계절을 뺀 글을 쓴다
+  const ownSeason = preset !== undefined && (!season || season.ko === preset.season);
+  if (preset) sceneParts.push(`${ownSeason ? preset.en : preset.any.en}.`);
+  if (season && !ownSeason) sceneParts.push(`Season: ${season.en}.`);
   const setting = [place.join(''), time.join('')].filter(Boolean).join(' ');
   if (setting) sceneParts.push(`${setting.charAt(0).toUpperCase()}${setting.slice(1)}.`);
   if (weather.length) sceneParts.push(`Weather: ${weather.join('')}.`);
   if (mood.length) sceneParts.push(`Mood: ${mood.join('')}.`);
   if (props.length) sceneParts.push(`Props: ${joinList(props)}, each keeping its original shape and structure without extra details.`);
   const play = withChars ? SEASON_ACTIONS.find((a) => a.id === draft.actionId) : undefined;
-  if (season && play && !play.anySeason && play.season !== season.ko)
+  if (season && play && !play.anySeason && play.season !== findSeason(season.base)!.ko)
     notes.push(`고른 계절은 ${season.ko}인데 "${play.ko}"은(는) ${play.season} 놀이예요. 그림이 섞일 수 있으니 하나를 바꿔 주세요.`);
   blocks.push({ key: 'scene', label: '장면', text: sceneParts.length ? sceneParts.join(' ') : 'No scene options selected yet.' });
 
@@ -354,9 +358,9 @@ export function koreanSummary(draft: SceneDraft, ctx: PromptContext): string {
   who.push(...chosen);
   parts.push(castHasCharacters(draft.cast) ? who.join(' + ') || CASTS.find((c) => c.id === draft.cast)!.label : '풍경만');
   const preset = findPreset(draft.presetId);
-  if (preset) parts.push(`${preset.season} ${preset.ko}`);
   const season = findSeason(draft.season);
-  if (season) parts.push(season.ko);
+  if (preset) parts.push(season && season.ko !== preset.season ? `${season.ko} ${preset.any.ko}` : `${preset.season} ${preset.ko}`);
+  else if (season) parts.push(season.ko);
   for (const cat of SCENE_CATEGORIES) {
     const items = effectiveSceneItems(draft, cat.id).map((id) =>
       id === CUSTOM ? (draft.custom[cat.id] ?? '').trim() : findItem(cat.id, id)?.ko ?? id,

@@ -1,15 +1,22 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { findNoah } from '../data/noah';
 import { FEATURE_KEYS } from '../data/samples';
-import { newAvatar, useAppState } from '../state/AppState';
+import { castHasAvatar } from '../domain/options';
+import { newAvatar, useAppState, useDraft } from '../state/AppState';
 import { avatarLabel, AvatarPicker } from './AvatarPicker';
 import { AvatarPromptCard } from './AvatarPromptCard';
 import { FeatureReader } from './FeatureReader';
+import { PlayerPicker } from './PlayerPicker';
 import { Button, Placeholder, StatusBanner, TabBar } from '../ui';
 
 /** S1 주민대표 관리 */
 export function Avatars() {
   const { state, dispatch, avatarsSaved } = useAppState();
-  const avatar = state.avatars.find((a) => a.id === state.defaultAvatarId) ?? state.avatars[0];
+  const { draft, update } = useDraft();
+  const navigate = useNavigate();
+  const noah = findNoah(state.defaultAvatarId);
+  const avatar = noah ? undefined : (state.avatars.find((a) => a.id === state.defaultAvatarId) ?? state.avatars[0]);
   // 확인하는 중에 다른 주민대표로 바꾸면 확인이 풀리도록, 누구를 비우려 했는지 기억한다
   const [resetId, setResetId] = useState<string | null>(null);
   const confirmReset = avatar !== undefined && resetId === avatar.id;
@@ -39,6 +46,11 @@ export function Avatars() {
     setResetId(null);
   }
 
+  function onNoahWallpaper() {
+    if (!castHasAvatar(draft.cast)) update({ type: 'setCast', cast: 'avatar' });
+    navigate('/create/villagers');
+  }
+
   return (
     <main className="screen">
       <header className="screen-head">
@@ -48,11 +60,22 @@ export function Avatars() {
         </p>
       </header>
       <div className="screen-body">
-        <StatusBanner tone="warn">
-          사진만 올리면 특징이 저절로 채워지지 않아요. ‘사진에서 특징 읽기’를 쓰거나 칸에 직접 적어 주세요.
-        </StatusBanner>
+        <PlayerPicker />
+        {!noah && (
+          <StatusBanner tone="warn">
+            사진만 올리면 특징이 저절로 채워지지 않아요. ‘사진에서 특징 읽기’를 쓰거나 칸에 직접 적어 주세요.
+          </StatusBanner>
+        )}
 
-        {avatar ? (
+        {noah ? (
+          <section className="card stack" aria-label="기본 주민대표">
+            <span>{noah.name}로 만들어요</span>
+            <span className="caption">사진이나 특징을 따로 넣지 않아도 돼요. 프롬프트에 {noah.name}라고 들어가요.</span>
+            <Button block onClick={onNoahWallpaper}>
+              이 캐릭터로 배경화면 만들기
+            </Button>
+          </section>
+        ) : avatar ? (
           <section className="card avatar-card" aria-label="기본 주민대표">
             <Placeholder kind="not-generated" shape="round" text="변환 전" />
             <div className="avatar-card__info">

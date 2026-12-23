@@ -3,6 +3,7 @@ import {
   MAX_VILLAGERS,
   SCENE_CATEGORIES,
   findCategory,
+  findSeason,
   castHasCharacters,
   castHasVillagers,
   type CastId,
@@ -41,7 +42,7 @@ export type SceneDraft = {
   ratio: RatioId;
   /** PC 비율에서 비워 둘 바탕화면 아이콘 자리 */
   iconSide: IconSideId;
-  /** 완성 장면 (PRESETS id). 계절·장소·시간·날씨를 직접 고르면 풀린다 */
+  /** 완성 장면 (PRESETS id). 장소·시간·날씨를 직접 고르면 풀린다. 계절은 바꿔도 풀리지 않는다 */
   presetId: string | null;
   /** 그림 구성: 한 장 / 4컷 이야기 / 대사창 */
   layout: LayoutId;
@@ -130,13 +131,23 @@ export function villagerLimit(mode: VillagerModeId): number {
   return MAX_VILLAGERS;
 }
 
+/** 완성 장면의 행동은 계절에 맞춰 바꾼다 (예: 겨울에는 꽃놀이 대신 피크닉). 사용자가 직접 고른 행동은 그대로 둔다 */
+function presetActionFor(state: SceneDraft, season: SeasonId | null): string | null {
+  const preset = findPreset(state.presetId);
+  if (!preset?.any.actionId || (state.actionId !== preset.actionId && state.actionId !== preset.any.actionId)) return state.actionId;
+  const base = findSeason(season)?.base ?? null;
+  return base === null || findSeason(base)!.ko === preset.season ? preset.actionId : preset.any.actionId;
+}
+
 export function draftReducer(state: SceneDraft, action: DraftAction): SceneDraft {
   switch (action.type) {
     case 'setMode':
       return { ...state, mode: action.mode };
-    case 'setSeason':
-      // 같은 계절을 다시 누르면 풀린다. 완성 장면에는 이미 계절이 적혀 있어서, 직접 고르면 완성 장면을 푼다
-      return { ...state, season: state.season === action.season ? null : action.season, presetId: null };
+    case 'setSeason': {
+      // 같은 계절을 다시 누르면 풀린다
+      const season = state.season === action.season ? null : action.season;
+      return { ...state, season, actionId: presetActionFor(state, season) };
+    }
     case 'setCast':
       return {
         ...state,

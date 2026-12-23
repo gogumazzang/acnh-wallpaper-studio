@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getConflicts, randomScene } from '../domain/compatibility';
-import { MODES, SCENE_CATEGORIES, SEASONS, findItem, findSeason, type SceneCategoryId } from '../domain/options';
+import { MODES, SCENE_CATEGORIES, findItem, findSeason, type SceneCategoryId } from '../domain/options';
 import { findPreset } from '../domain/presets';
 import { CUSTOM } from '../domain/sceneDraft';
+import { SeasonPicker } from './SeasonPicker';
 import { useDraft } from '../state/AppState';
 import { Button, Card, CardLine, LinkButton, OptionCell, Segmented, StatusBanner, StepBar } from '../ui';
 
@@ -15,6 +16,8 @@ export function Scene() {
   const category = SCENE_CATEGORIES.find((c) => c.id === tab)!;
   const selected = draft.scene[tab];
   const preset = findPreset(draft.presetId);
+  const season = findSeason(draft.season);
+  const changedSeason = season && preset && season.ko !== preset.season ? season : undefined;
   const conflicts = getConflicts(draft.scene, draft.season);
 
   function valueText(cat: SceneCategoryId): string | undefined {
@@ -30,11 +33,7 @@ export function Scene() {
       <header className="screen-head">
         <StepBar current={1} />
         <h1 className="screen-title">어떤 장면일까요?</h1>
-        <div className="season-row" role="group" aria-label="계절">
-          {SEASONS.map((s) => (
-            <OptionCell key={s.id} label={s.ko} selected={draft.season === s.id} onClick={() => update({ type: 'setSeason', season: s.id })} />
-          ))}
-        </div>
+        <SeasonPicker />
         <div className="cat-tabs" role="tablist" aria-label="장면 옵션 분류">
           {SCENE_CATEGORIES.map((c) => (
             <button
@@ -57,7 +56,7 @@ export function Scene() {
       <div className="screen-body">
         {preset && (
           <StatusBanner tone="info">
-            {`완성 장면 "${preset.season} · ${preset.ko}"을 쓰고 있어요. 계절, 장소, 시간, 날씨를 고르면 완성 장면이 풀려요.`}
+            {`완성 장면 "${changedSeason ? `${changedSeason.ko} · ${preset.any.ko}` : `${preset.season} · ${preset.ko}`}"을 쓰고 있어요. 계절은 바꿔도 되고, 장소, 시간, 날씨를 고르면 완성 장면이 풀려요.`}
           </StatusBanner>
         )}
         <section id="scene-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="stack">
@@ -104,7 +103,7 @@ export function Scene() {
         )}
 
         <Card label={draft.randomized.length ? '지금까지 고른 장면 · 일부는 랜덤으로 고름' : '지금까지 고른 장면'}>
-          <CardLine name="계절" value={findSeason(draft.season)?.ko ?? preset?.season} />
+          <CardLine name="계절" value={season?.ko ?? preset?.season} />
           {SCENE_CATEGORIES.map((c) => (
             <CardLine key={c.id} name={c.label} value={valueText(c.id)} />
           ))}

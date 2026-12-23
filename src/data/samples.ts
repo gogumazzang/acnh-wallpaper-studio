@@ -14,6 +14,8 @@ export type FeatureKey = (typeof FEATURE_KEYS)[number]['id'];
 export type Avatar = {
   id: string;
   name: string;
+  /** 기본 주민대표를 프롬프트에서 부르는 영어 이름. 참고 이미지를 고를 때 쓴다 */
+  refName?: string;
   /** draft = 초안(변환 전), approved = 승인됨 (변환 기능은 API 연결 후) */
   status: 'draft' | 'approved';
   /** 사용자가 고른 원본 사진의 임시 미리보기 주소 (메모리에만 보관하고 저장하지 않음) */

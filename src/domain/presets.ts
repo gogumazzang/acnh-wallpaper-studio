@@ -15,6 +15,8 @@ export type ScenePreset = {
   villagerIds: string[];
   actionId: string | null;
   en: string;
+  /** 다른 계절을 골랐을 때 쓰는, 계절 이야기를 뺀 장면 (2026-12-23 사용자 요청: 계절을 바꿔도 장면이 풀리지 않게) */
+  any: { ko: string; en: string; actionId?: string };
 };
 
 const STITCHES = 'cbr05';
@@ -30,6 +32,10 @@ export const PRESETS: ScenePreset[] = [
     villagerIds: [],
     actionId: null,
     en: 'A flower-covered seaside hill on a clear, bright early afternoon, looking out over the sea. Bright blue sky with one or two soft white clouds low near the horizon, a calm blue sea turning turquoise in the shallow water, a thin white foam line and golden sand. Main objects: a grassy hill with a neat bed of tulips, cosmos and pansies in pink, white, yellow and red, two game-style palm trees with coconuts, and one small wooden garden bench',
+    any: {
+      ko: '바닷가 언덕',
+      en: 'A grassy seaside hill in the bright early afternoon, looking out over a calm blue sea with turquoise shallows, a thin white foam line and golden sand. Main objects: the grassy hill with a few round trees and one small wooden garden bench',
+    },
   },
   {
     id: 'spring-river',
@@ -40,6 +46,10 @@ export const PRESETS: ScenePreset[] = [
     villagerIds: [],
     actionId: null,
     en: 'Spring, at dawn just as the sky begins to brighten, by a clear calm river. The sky is a gentle gradient of pale blue, lavender and peach pink, soft and luminous, not dark. Pink cherry blossom petals drift through the air. Main objects: two or three round game-style cherry blossom trees in full pink bloom on a grassy riverbank, a small wooden bridge over the river, and some pink and white tulips',
+    any: {
+      ko: '새벽 강가',
+      en: 'Dawn just as the sky begins to brighten, by a clear calm river. The sky is a gentle gradient of pale blue, lavender and peach pink, soft and luminous, not dark. Main objects: two or three round game-style trees on the riverbank and a small wooden bridge over the river',
+    },
   },
   {
     id: 'summer-waterfall',
@@ -50,6 +60,10 @@ export const PRESETS: ScenePreset[] = [
     villagerIds: [],
     actionId: null,
     en: 'Midsummer at midday in a lush green forest. Bright clear blue sky with one large soft white cloud, cheerful sunlight, fresh deep-green leaves everywhere. Main objects: a grassy game-style cliff with layered rounded rock edges, a clear blue waterfall pouring into a calm pond with white foam, round leafy green trees with short thick trunks, shrubs with blue hydrangea blossoms, and a tree stump',
+    any: {
+      ko: '숲속 폭포',
+      en: 'Midday in a forest under a bright clear blue sky with one large soft white cloud. Main objects: a game-style cliff with layered rounded rock edges, a clear blue waterfall pouring into a calm pond with white foam, round trees with short thick trunks, and a tree stump',
+    },
   },
   {
     id: 'autumn-village',
@@ -60,6 +74,10 @@ export const PRESETS: ScenePreset[] = [
     villagerIds: [],
     actionId: null,
     en: 'Autumn at sunset in a quiet village. Warm golden-orange sky fading to soft pink and lavender, long gentle shadows, a few red and orange maple leaves drifting through the air. Main objects: one small cozy game-style cottage with a rounded roof, a chimney and warm glowing windows, a stone-paved path, round trees full of red and orange maple leaves, a simple wooden fence, two orange pumpkins, and fallen maple leaves on the ground',
+    any: {
+      ko: '노을 마을',
+      en: 'Sunset in a quiet village. Warm golden-orange sky fading to soft pink and lavender, long gentle shadows. Main objects: one small cozy game-style cottage with a rounded roof, a chimney and warm glowing windows, a stone-paved path, round trees and a simple wooden fence',
+    },
   },
   {
     id: 'winter-night',
@@ -70,6 +88,10 @@ export const PRESETS: ScenePreset[] = [
     villagerIds: [],
     actionId: null,
     en: 'A winter night with snow gently falling over a small village. Clear deep-blue night sky with small stars, moonlit snow that keeps the picture bright enough to see every shape. Main objects: one small cozy game-style cottage with snow on its rounded roof, a chimney and warm golden windows, snow-covered cedar trees, one of them decorated with small colorful Christmas lights, a simple wooden fence, and one glowing lamp post beside a cleared path',
+    any: {
+      ko: '밤 마을',
+      en: 'Night in a small village. Clear deep-blue night sky with small stars, and soft moonlight that keeps the picture bright enough to see every shape. Main objects: one small cozy game-style cottage with a rounded roof, a chimney and warm golden windows, a few trees, a simple wooden fence, and one glowing lamp post beside a path',
+    },
   },
   {
     id: 'spring-picnic',
@@ -80,6 +102,11 @@ export const PRESETS: ScenePreset[] = [
     villagerIds: [STITCHES, RAYMOND],
     actionId: 'hanami',
     en: 'Spring, a sunny early afternoon in a park clearing with round pink cherry blossom trees in full bloom behind, light blue sky',
+    any: {
+      ko: '공원 소풍',
+      en: 'A sunny early afternoon in a park clearing with round trees behind, light blue sky',
+      actionId: 'picnic',
+    },
   },
   {
     id: 'summer-camp',
@@ -90,6 +117,10 @@ export const PRESETS: ScenePreset[] = [
     villagerIds: [STITCHES, RAYMOND],
     actionId: 'campfire',
     en: 'A summer evening just after sunset at a forest campsite, a clear blue-violet sky with the first stars, lush green leafy trees all around and one simple tent a little behind',
+    any: {
+      ko: '저녁 캠핑장',
+      en: 'Evening just after sunset at a forest campsite, a clear blue-violet sky with the first stars, trees all around and one simple tent a little behind',
+    },
   },
   {
     id: 'autumn-ginkgo',
@@ -100,6 +131,11 @@ export const PRESETS: ScenePreset[] = [
     villagerIds: [STITCHES],
     actionId: 'ginkgo',
     en: 'Autumn, a bright late afternoon with warm golden light on a village path lined with round trees full of golden-yellow ginkgo leaves, light blue sky',
+    any: {
+      ko: '마을길 산책',
+      en: 'A bright late afternoon with warm golden light on a village path lined with round trees, light blue sky',
+      actionId: 'walk',
+    },
   },
   {
     id: 'winter-snowman',
@@ -110,6 +146,11 @@ export const PRESETS: ScenePreset[] = [
     villagerIds: [STITCHES],
     actionId: 'snowman',
     en: 'A bright winter morning in a snowy village plaza, soft pale-blue sky, snow gently falling, a few snow-covered cedar trees in the distance',
+    any: {
+      ko: '아침 광장',
+      en: 'A bright morning in a village plaza, soft pale-blue sky, a few trees in the distance',
+      actionId: 'walk',
+    },
   },
 ];
 

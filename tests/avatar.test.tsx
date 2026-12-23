@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -8,14 +8,17 @@ import { FEATURE_REQUEST_TEXT, parseFeatures } from '../src/domain/photoFeatures
 import { AppStateProvider } from '../src/state/AppState';
 import { AVATAR_STORAGE_KEY, loadAvatars } from '../src/state/avatarStorage';
 
+/** 주민대표 화면을 연다. 처음에는 기본 주민대표가 골라져 있어서 '다른 사람'을 누른다 */
 function open() {
-  return render(
+  const view = render(
     <AppStateProvider>
       <MemoryRouter initialEntries={['/avatars']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <AppRoutes />
       </MemoryRouter>
     </AppStateProvider>,
   );
+  fireEvent.click(screen.getByRole('button', { name: /다른 사람/ }));
+  return view;
 }
 
 const ANSWER = `얼굴형: 둥근 얼굴
